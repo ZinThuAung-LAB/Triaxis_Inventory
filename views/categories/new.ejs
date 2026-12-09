@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Category | TriAxis Tech</title>
+</head>
+<body>
+  <%- include("../partials/navbar.ejs") %>
+
+    <main>
+    <h1>Add New Category</h1>
+
+    <% if (typeof errors !== "undefined" && errors.length > 0) { %>
+      <ul>
+        <% errors.forEach(function(error) { %>
+          <li style="color: red;"><%= error.msg %></li>
+        <% }) %>
+      </ul>
+    <% } %>
+
+    <form action="/categories/new" method="POST" novalidate>
+        <label for="name">Category Name:</label>
+        <input type="text" name="name" id="name" value="<%= typeof formData !== 'undefined' ? formData.name || '' : '' %>" required />
+
+        <br /> <br/>
+
+        <label for="description">Description:</label>
+        <textarea name="description" id="description"><%= typeof formData !== 'undefined' ? formData.description || '' : '' %></textarea>
+
+        <br /><br />
+
+        <button type="submit">Create Category</button>
+    </form>
+
+    <a href="/categories">Back to Categories</a>
+    </main>
+
+  <%- include("../partials/footer.ejs") %>
+</body>
+</html>

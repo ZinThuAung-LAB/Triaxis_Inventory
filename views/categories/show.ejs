@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width= device-width, initial-scale=1.0" />
+    <title><%= category.name %></title>
+  </head>
+  <body>
+    <%- include("../partials/navbar.ejs") %>
+
+    <main>
+        <h1><%= category.name %></h1>
+        <p><%= category.description %></p>
+        <h2>Products in this category</h2>
+
+        <% if (items.length ==- 0) { %>
+            <p>No Product available in this category.</p>
+        <% } else { %> 
+            <ul>
+                <% items.forEach(function(item) { %>
+                    <li>
+                        <strong><%= item.name %></strong>
+                        - <%= item.brand %>
+                        - <%= item.model %>
+                        - <%= item.price %>
+                        - Stock: <%= item.quantity %>
+                    </li>
+                <% }) %>
+            </ul>
+        <% } %>
+
+        <a href="/categories">Back to Categories</a>
+    </main>
+
+    <%- include("../partials/footer.ejs") %>
+  </body>
+</html>

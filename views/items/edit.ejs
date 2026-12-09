@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Item | TriAxis Tech</title>
+  </head>
+  <body>
+    <%- include("../partials/navbar.ejs") %> 
+
+    <main>
+         <h1>Edit Inventory Item</h1>
+
+    <% if (typeof errors !== "undefined" && errors.length > 0) { %>
+      <ul>
+        <% errors.forEach(function(error) { %>
+          <li style="color: red;"><%= error.msg %></li>
+        <% }) %>
+      </ul>
+    <% } %>
+
+    <form action="/items/<%= item.id %>/edit" method="POST" novalidate>
+        <label for="name">Item Name:</label>
+        <input type="text" name="name" id="name" value="<%= item.name || '' %>" required />
+
+        <br><br>
+
+
+      <label for="brand">Brand:</label>
+      <input type="text" name="brand" id="brand"
+        value="<%= item.brand || '' %>" required />
+
+      <br /><br />
+
+      <label for="model">Model:</label>
+      <input type="text" name="model" id="model"
+        value="<%= item.model || '' %>" required />
+
+      <br /><br />
+
+      <label for="description">Description:</label>
+      <textarea name="description" id="description"><%= item.description || '' %></textarea>
+
+      <br /><br />
+
+      <label for="price">Price:</label>
+      <input type="number" name="price" id="price"
+        min="0" step="0.01"
+        value="<%= item.price ?? '' %>" required />
+
+      <br /><br />
+
+      <label for="quantity">Quantity:</label>
+      <input type="number" name="quantity" id="quantity"
+        min="0" step="1"
+        value="<%= item.quantity ?? '' %>" required />
+
+      <br /><br />
+
+       <label for="category_id">Category:</label>
+       <select name="category_id" id="category_id" required>
+        <% categories.forEach(function(category) { %>
+            <option value="<%= category.id %>" 
+                <%= String(item.category_id) ===  String(category.id) ? 'selected' : '' %> >
+                <%= category.name %>
+            </option>
+        <% }) %>
+       </select>
+
+       <br /> <br />
+
+       <button type="submit">Save Changes</button>
+       
+    </form>
+
+
+    </main>
+
+    <%- include("../partials/footer.ejs") %>
+  </body>
+</html>

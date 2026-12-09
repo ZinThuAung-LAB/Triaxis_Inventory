@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TriAxis Tech Inventory</title>
+</head>
+<body>  
+    <%- include("../partials/navbar.ejs") %>
+    <main>
+    <h1>TriAxis Tech Inventory</h1>
+    <h2>Inventory Items</h2>
+
+    <ul>
+        <% items.forEach(function(item) { %>
+            <li>
+                <strong>
+                    <a href="/items/<%= item.id %>">
+                            <%= item.name %>
+                    </a>       
+                </strong>
+                - <%= item.brand %>
+                - $<%= item.price %>
+                - <%= item.category %>
+            </li>
+        <% }) %>
+    </ul>
+    </main>
+
+    <%- include("../partials/footer.ejs") %>
+</body>
+</html>

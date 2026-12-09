@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add New Item | TriAxis Tech</title>
+  </head>
+  <body>
+    <%- include("../partials/navbar.ejs") %>
+
+    <main>
+      <h1>Add New Inventory Item</h1>
+ <!-- Validation Error Messages -->
+    <% if (typeof errors !== "undefined" && errors.length > 0) { %>
+        <ul>
+            <% errors.forEach(function(error) { %>
+                <li style="color: red;">
+                    <%= error.msg %>
+                </li>
+            <% }) %>
+        </ul>
+    <% } %>
+
+        
+
+      <form action="/items/new" method="POST" novalidate>
+        <label for="name">Item Name:</label>
+        <input type="text" name="name" id="name" value="<%= typeof formData !== 'undefined' ? formData.name || '':'' %> " required />
+
+        <br /><br />
+
+        <label for="brand">Brand:</label>
+        <input type="text" name="brand" id="brand" value="<%= typeof formData !== 'undefined' ? formData.brand || '':'' %>" required />
+
+        <br /><br />
+
+        <label for="model">Model:</label>
+        <input type="text" name="model" id="model" value="<%= typeof formData !== 'undefined' ? formData.model || '':'' %>"  required />
+
+        <br /><br />
+
+        <label for="description">Description:</label>
+        <textarea name="description" id="description"><%= typeof formData !== 'undefined' ? formData.name || '':'' %> </textarea>
+
+        <br /><br />
+
+        <label for="price">Price:</label>
+        <input
+          type="number"
+          name="price"
+          id="price"
+          min="0"
+          step="0.01"
+          value="<%= typeof formData !== 'undefined' ? formData.price || '':'' %>" 
+          required
+        />
+
+        <br /><br />
+
+        <label for="quantity">Quantity:</label>
+        <input type="number" name="quantity" id="quantity" min="0" value="<%= typeof formData !== 'undefined' ? formData.quantity || '':'' %>"  required />
+
+        <br /><br />
+
+        <label for="category_id">Category ID:</label>
+        <select name="category_id" id="category_id" required>
+            <option value="">
+                Select a category
+            </option>
+            <% categories.forEach(function(category){ %>
+                <option value="<%= category.id %>" <%= typeof formData !== 'undefined' && String(formData.category_id) === String(category.id) ? 'selected' : '' %> >
+                    <%= category.name %>
+                </option>
+            <% }) %>
+        </select>       
+
+        <br /><br />
+        <button type="submit">Add Item</button>
+      </form>
+
+      <p><a href="/items">Back To Inventory</a></p>
+    </main>
+
+    <%- include("../partials/footer.ejs") %>
+  </body>
+</html>

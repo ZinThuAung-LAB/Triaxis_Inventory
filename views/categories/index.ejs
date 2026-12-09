@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories | TriAxis Tech</title>
+</head>
+<body>
+
+    <%- include("../partials/navbar.ejs") %>
+    <p><a href="/categories/new">Add New Category</a></p>
+
+    <main>
+        <h1>Product Categories</h1>
+
+        <ul>
+            <% categories.forEach(function(category) { %>
+                <li>
+                    <strong>
+                        <a href="/categories/<%= category.id %>">
+                             <%= category.name %>
+                        </a>                     
+                    </strong>
+                    - <%= category.description %>
+                </li>
+            <% }) %>
+        </ul>
+    </main>
+
+    <%- include("../partials/footer.ejs") %>
+
+</body>
+</html>
