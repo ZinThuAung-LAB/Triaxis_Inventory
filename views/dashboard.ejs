@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | TriAxis Tech</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <%- include("partials/navbar") %>
+
+    <main class="container">
+      <section class="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Welcome to TriAxis Tech inventory management system.</p>
+        </div>
+      </section>
+
+      <section class="dashboard-cards">
+        <div class="stat-card">
+          <p class="stat-label">Total Items</p>
+          <h2><%= stats.total_items %></h2>
+          <a href="/items">View all items →</a>
+        </div>
+
+        <div class="stat-card">
+          <p class="stat-label">Total Categories</p>
+          <h2><%= stats.total_categories %></h2>
+          <a href="/categories">View categories →</a>
+        </div>
+
+        <div class="stat-card">
+          <p class="stat-label">Total Stock Units</p>
+          <h2><%= stats.total_stock %></h2>
+          <p class="stat-description">Units currently in inventory</p>
+        </div>
+      </section>
+
+      <section class="quick-actions">
+        <h2>Quick Actions</h2>
+
+        <div class="action-links">
+          <a href="/items/new" class="button">Add New Item</a>
+          <a href="/categories/new" class="button button-secondary">
+            Add New Category
+          </a>
+          <a href="/items" class="button button-outline"> Manage Inventory </a>
+        </div>
+      </section>
+
+      <section class="low-stock-section">
+  <div class="section-header">
+    <h2>Low Stock Alerts</h2>
+    <span class="alert-count">
+      <%= lowStockItems.length %> items need attention
+    </span>
+  </div>
+
+  <% if (lowStockItems.length === 0) { %>
+
+    <p class="success-message">
+      All inventory items have sufficient stock.
+    </p>
+
+  <% } else { %>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Brand</th>
+            <th>Model</th>
+            <th>Quantity</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% lowStockItems.forEach(function(item) { %>
+            <tr>
+              <td><%= item.name %></td>
+              <td><%= item.brand || "-" %></td>
+              <td><%= item.model || "-" %></td>
+              <td>
+                <span class="stock-warning">
+                  <%= item.quantity %> units
+                </span>
+              </td>
+              <td>
+                <a href="/items/<%= item.id %>">View Item</a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+  <% } %>
+</section>
+
+    </main>
+  </body>
+</html>

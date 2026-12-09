@@ -85,10 +85,10 @@ exports.updateCategory = async (req, res) => {
   try {
     const { validationResult, matchedData } = require("express-validator");
     const errors = validationResult(req);
-    const categroyId = req.params.id;
+    const categoryId = req.params.id;
 
     if (!errors.isEmpty()) {
-      const category = await categoryModel.getCategoryById(categroyId);
+      const category = await categoryModel.getCategoryById(categoryId);
 
       if (!category) {
         res.status(404).send("Category not found");
@@ -102,7 +102,7 @@ exports.updateCategory = async (req, res) => {
 
     const categoryData = matchedData(req);
     const updatedCategory = await categoryModel.updateCategory(
-      categroyId,
+      categoryId,
       categoryData,
     );
 
@@ -127,7 +127,7 @@ exports.updateCategory = async (req, res) => {
 
 exports.deleteCategory = async (req, res) => {
   try {
-    const deletedCategory = await categoryModel.deletedCategory(req.params.id);
+    const deletedCategory = await categoryModel.deleteCategory(req.params.id);
 
     if (!deletedCategory) {
       res.status(404).send("Category not found");
@@ -135,7 +135,7 @@ exports.deleteCategory = async (req, res) => {
 
     res.redirect("/categories");
   } catch (error) {
-    if (error.code === "23503") {
+    if (error.code === "23503" || error.code === "23001") { 
       return res
         .status(400)
         .send(
