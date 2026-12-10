@@ -4,8 +4,20 @@ const { validationResult, matchedData } = require("express-validator");
 
 exports.getAllItems = async (req, res) => {
   try {
-    const items = await itemModel.getAllItems();
-    res.render("items/index", { items });
+    const search = req.query.search || "";
+    const categoryId = req.query.category || "";
+    const sort = req.query.sort || "name";
+
+    const items = await itemModel.getAllItems(search, categoryId, sort);
+    const categories = await categoryModel.getAllCategories();
+
+    res.render("items/index", {
+      items,
+      search,
+      categories,
+      selectedCategory: categoryId,
+      sort,
+    });
   } catch (error) {
     console.error("Error fetching items:", error);
     res.status(500).send("Server Error");

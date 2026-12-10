@@ -1,7 +1,43 @@
 const pool = require("../db/pool");
 
-async function getAllItems() {
-  const result = await pool.query(`
+async function getAllItems(search = "", categoryId = "", sort = "name") {
+  const values = [];
+  const conditions = [];
+
+  if (search) {
+    values.push(`%${search}%`);
+
+    conditions.push(`
+      (
+      items.name ILIKE $${values.length}
+      OR items.brand ILIKE $${values.length}
+      OR items.model ILIKE $${values.length}  
+      )
+    `);
+  }
+
+  if (categoryId) {
+    values.push(categoryId);
+
+    conditions.push(`items.category_id = $${values.length}`);
+  }
+
+  const sortOptions = {
+    name: "items.name ASC",
+    price_asc: "items.price ASC",
+    price_desc: "items.price DESC",
+    quantity_asc: "items.quantity ASC",
+    quantity_desc: "items.quantity DESC",
+  };
+
+  const orderBy = sortOptions[sort] || sortOptions.name;
+
+  const whereClause = conditions.length
+    ? `WHERE ${conditions.join(" AND ")}`
+    : "";
+
+  const result = await pool.query(
+    `
         SELECT 
             items.id,
             items.name,
@@ -13,8 +49,11 @@ async function getAllItems() {
         FROM items
         INNER JOIN categories
             ON items.category_id = categories.id
-        ORDER BY items.name ASC
-    `);
+        ${whereClause}
+        ORDER BY ${orderBy}
+    `,
+    values,
+  );
 
   return result.rows;
 }
