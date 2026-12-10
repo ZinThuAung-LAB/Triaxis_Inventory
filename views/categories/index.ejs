@@ -1,34 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Categories | TriAxis Tech</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Categories | TriAxis</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
     <%- include("../partials/navbar.ejs") %>
-    <p><a href="/categories/new">Add New Category</a></p>
-
-    <main>
-        <h1>Product Categories</h1>
-
-        <ul>
-            <% categories.forEach(function(category) { %>
-                <li>
-                    <strong>
-                        <a href="/categories/<%= category.id %>">
-                             <%= category.name %>
-                        </a>                     
-                    </strong>
-                    - <%= category.description %>
-                </li>
-            <% }) %>
-        </ul>
+    <main class="container page-shell">
+      <section class="page-heading page-heading-row"><div><p class="eyebrow">CATALOG STRUCTURE</p><h1>Categories</h1><p class="page-subtitle">Keep your inventory organized and easy to navigate.</p></div><a href="/categories/new" class="button">+ Add category</a></section>
+      <% if (categories.length > 0) { %>
+        <section class="category-grid" aria-label="Product categories">
+          <% categories.forEach(function(category) { %>
+            <article class="content-panel category-card">
+              <div class="category-card-top"><span class="category-overline">CATEGORY</span></div>
+              <h2><a href="/categories/<%= category.id %>"><%= category.name %></a></h2>
+              <p><%= category.description || "No description has been added yet." %></p>
+              <a class="row-action" href="/categories/<%= category.id %>">View category <span aria-hidden="true">→</span></a>
+            </article>
+          <% }) %>
+        </section>
+      <% } else { %>
+        <section class="content-panel empty-state"><strong>No categories yet</strong><p>Create categories to make your inventory easier to browse.</p><a href="/categories/new" class="button">Create a category</a></section>
+      <% } %>
     </main>
-
     <%- include("../partials/footer.ejs") %>
-
-</body>
+  </body>
 </html>

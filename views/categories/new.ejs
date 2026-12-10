@@ -1,42 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Add Category | TriAxis Tech</title>
-  <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-  <%- include("../partials/navbar.ejs") %>
-
-    <main>
-    <h1>Add New Category</h1>
-
-    <% if (typeof errors !== "undefined" && errors.length > 0) { %>
-      <ul>
-        <% errors.forEach(function(error) { %>
-          <li style="color: red;"><%= error.msg %></li>
-        <% }) %>
-      </ul>
-    <% } %>
-
-    <form action="/categories/new" method="POST" novalidate>
-        <label for="name">Category Name:</label>
-        <input type="text" name="name" id="name" value="<%= typeof formData !== 'undefined' ? formData.name || '' : '' %>" required />
-
-        <br /> <br/>
-
-        <label for="description">Description:</label>
-        <textarea name="description" id="description"><%= typeof formData !== 'undefined' ? formData.description || '' : '' %></textarea>
-
-        <br /><br />
-
-        <button type="submit">Create Category</button>
-    </form>
-
-    <a href="/categories">Back to Categories</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add category | TriAxis</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <%- include("../partials/navbar.ejs") %>
+    <main class="container page-shell form-shell">
+      <a class="back-link" href="/categories">← Back to categories</a>
+      <section class="page-heading"><p class="eyebrow">CATALOG STRUCTURE</p><h1>Create a category</h1><p class="page-subtitle">Give related inventory items a clear place in your catalog.</p></section>
+      <section class="content-panel form-panel">
+        <div class="form-panel-heading"><div><h2>Category details</h2><p>Set a name and optional description.</p></div></div>
+        <% if (typeof errors !== "undefined" && errors.length > 0) { %><div class="form-errors" role="alert"><strong>Please review the following:</strong><ul><% errors.forEach(function(error) { %><li><%= error.msg %></li><% }) %></ul></div><% } %>
+        <form action="/categories/new" method="POST" novalidate class="styled-form">
+          <div class="field-group"><label for="name">Category name <span class="required-mark">*</span></label><input type="text" name="name" id="name" value="<%= typeof formData !== 'undefined' ? formData.name || '' : '' %>" required placeholder="e.g. Peripherals" /></div>
+          <div class="field-group"><label for="description">Description</label><textarea name="description" id="description" rows="4" placeholder="What types of items belong here?"><%= typeof formData !== 'undefined' ? formData.description || '' : '' %></textarea></div>
+          <div class="form-actions"><a href="/categories" class="button button-quiet">Cancel</a><button type="submit" class="button">Create category <span aria-hidden="true">→</span></button></div>
+        </form>
+      </section>
     </main>
-
-  <%- include("../partials/footer.ejs") %>
-</body>
+    <%- include("../partials/footer.ejs") %>
+  </body>
 </html>

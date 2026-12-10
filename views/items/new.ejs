@@ -3,85 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Add New Item | TriAxis Tech</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <title>Add inventory item | TriAxis</title>
+    <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
     <%- include("../partials/navbar.ejs") %>
-
-    <main>
-      <h1>Add New Inventory Item</h1>
- <!-- Validation Error Messages -->
-    <% if (typeof errors !== "undefined" && errors.length > 0) { %>
-        <ul>
-            <% errors.forEach(function(error) { %>
-                <li style="color: red;">
-                    <%= error.msg %>
-                </li>
-            <% }) %>
-        </ul>
-    <% } %>
-
-        
-
-      <form action="/items/new" method="POST" novalidate>
-        <label for="name">Item Name:</label>
-        <input type="text" name="name" id="name" value="<%= typeof formData !== 'undefined' ? formData.name || '':'' %> " required />
-
-        <br /><br />
-
-        <label for="brand">Brand:</label>
-        <input type="text" name="brand" id="brand" value="<%= typeof formData !== 'undefined' ? formData.brand || '':'' %>" required />
-
-        <br /><br />
-
-        <label for="model">Model:</label>
-        <input type="text" name="model" id="model" value="<%= typeof formData !== 'undefined' ? formData.model || '':'' %>"  required />
-
-        <br /><br />
-
-        <label for="description">Description:</label>
-        <textarea name="description" id="description"><%= typeof formData !== 'undefined' ? formData.name || '':'' %> </textarea>
-
-        <br /><br />
-
-        <label for="price">Price:</label>
-        <input
-          type="number"
-          name="price"
-          id="price"
-          min="0"
-          step="0.01"
-          value="<%= typeof formData !== 'undefined' ? formData.price || '':'' %>" 
-          required
-        />
-
-        <br /><br />
-
-        <label for="quantity">Quantity:</label>
-        <input type="number" name="quantity" id="quantity" min="0" value="<%= typeof formData !== 'undefined' ? formData.quantity || '':'' %>"  required />
-
-        <br /><br />
-
-        <label for="category_id">Category ID:</label>
-        <select name="category_id" id="category_id" required>
-            <option value="">
-                Select a category
-            </option>
-            <% categories.forEach(function(category){ %>
-                <option value="<%= category.id %>" <%= typeof formData !== 'undefined' && String(formData.category_id) === String(category.id) ? 'selected' : '' %> >
-                    <%= category.name %>
-                </option>
-            <% }) %>
-        </select>       
-
-        <br /><br />
-        <button type="submit">Add Item</button>
-      </form>
-
-      <p><a href="/items">Back To Inventory</a></p>
+    <main class="container page-shell form-shell">
+      <a class="back-link" href="/items">← Back to inventory</a>
+      <section class="page-heading"><p class="eyebrow">CATALOG MANAGEMENT</p><h1>Add an inventory item</h1><p class="page-subtitle">Add product details and stock information to your catalog.</p></section>
+      <section class="content-panel form-panel">
+        <div class="form-panel-heading"><div><h2>Item details</h2><p>Fields marked with <span class="required-mark">*</span> are required.</p></div></div>
+        <% if (typeof errors !== "undefined" && errors.length > 0) { %><div class="form-errors" role="alert"><strong>Please review the following:</strong><ul><% errors.forEach(function(error) { %><li><%= error.msg %></li><% }) %></ul></div><% } %>
+        <form action="/items/new" method="POST" novalidate class="styled-form">
+          <div class="form-grid">
+            <div class="field-group"><label for="name">Item name <span class="required-mark">*</span></label><input type="text" name="name" id="name" value="<%= typeof formData !== 'undefined' ? formData.name || '':'' %>" required placeholder="e.g. Wireless keyboard" /></div>
+            <div class="field-group"><label for="brand">Brand <span class="required-mark">*</span></label><input type="text" name="brand" id="brand" value="<%= typeof formData !== 'undefined' ? formData.brand || '':'' %>" required placeholder="e.g. Keychron" /></div>
+            <div class="field-group"><label for="model">Model <span class="required-mark">*</span></label><input type="text" name="model" id="model" value="<%= typeof formData !== 'undefined' ? formData.model || '':'' %>" required placeholder="e.g. K2 Pro" /></div>
+            <div class="field-group"><label for="category_id">Category <span class="required-mark">*</span></label><select name="category_id" id="category_id" required><option value="">Choose a category</option><% categories.forEach(function(category) { %><option value="<%= category.id %>" <%= typeof formData !== 'undefined' && String(formData.category_id) === String(category.id) ? 'selected' : '' %>><%= category.name %></option><% }) %></select></div>
+            <div class="field-group"><label for="price">Unit price <span class="required-mark">*</span></label><div class="input-prefix"><span>$</span><input type="number" name="price" id="price" min="0" step="0.01" value="<%= typeof formData !== 'undefined' ? formData.price || '':'' %>" required placeholder="0.00" /></div></div>
+            <div class="field-group"><label for="quantity">Quantity in stock <span class="required-mark">*</span></label><input type="number" name="quantity" id="quantity" min="0" step="1" value="<%= typeof formData !== 'undefined' ? formData.quantity || '':'' %>" required placeholder="0" /></div>
+            <div class="field-group field-full"><label for="description">Description</label><textarea name="description" id="description" rows="4" placeholder="Add useful details about this item"><%= typeof formData !== 'undefined' ? formData.description || '':'' %></textarea><span class="field-hint">A short description helps identify this item.</span></div>
+          </div>
+          <div class="form-actions"><a href="/items" class="button button-quiet">Cancel</a><button type="submit" class="button">Save item <span aria-hidden="true">→</span></button></div>
+        </form>
+      </section>
     </main>
-
     <%- include("../partials/footer.ejs") %>
   </body>
 </html>

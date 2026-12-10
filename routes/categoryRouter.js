@@ -1,8 +1,6 @@
 const { Router } = require("express");
 const categoryController = require("../controllers/categoryController");
 const { createCategoryRules } = require("../validators/categoryValidator");
-const { route } = require("./categoryRouter");
-
 const router = Router();
 
 router.get("/", categoryController.getAllCategories);

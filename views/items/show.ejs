@@ -1,44 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= item.name %> | TriAxis Tech</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= item.name %> | TriAxis</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
     <%- include("../partials/navbar.ejs") %>
-    <p><a href="/items/<%= item.id %>/edit">Edit Item</a></p>
-
-    <main>
-        <h1><%= item.name %></h1>
-
-        <p><strong>Brand:</strong> <%= item.brand || "N/A" %></p>
-        <p><strong>Model:</strong> <%= item.model || "N/A" %></p>
-        <p><strong>Description:</strong> <%= item.description || "No description available." %></p>
-        <p><strong>Category:</strong> <%= item.category %></p>
-        <p><strong>Price:</strong> $<%= item.price %></p>
-        <p><strong>Available Stock:</strong> <%= item.quantity %></p>
-
-        <% if (item.image_url) { %>
-            <img src="<%= item.image_url %>" alt="<%= item.name %>" width="250">
-        <% } %>
-
-        <p>
-            <a href="/items">Back to Inventory</a>
-        </p>
+    <main class="container page-shell detail-shell">
+      <a class="back-link" href="/items">← Back to inventory</a>
+      <section class="detail-heading">
+        <div><p class="eyebrow">INVENTORY ITEM · #<%= item.id %></p><h1><%= item.name %></h1><p class="page-subtitle"><%= item.brand || "Unbranded" %><% if (item.model) { %> <span class="muted-separator">/</span> <%= item.model %><% } %></p></div>
+        <a href="/items/<%= item.id %>/edit" class="button button-outline">Edit item</a>
+      </section>
+      <section class="detail-grid">
+        <article class="content-panel item-overview">
+          <div class="detail-card-top"><span class="category-chip"><%= item.category %></span></div>
+          <p class="eyebrow">ITEM OVERVIEW</p>
+          <h2><%= item.name %></h2>
+          <p class="detail-description"><%= item.description || "No description has been added for this item yet." %></p>
+          <div class="overview-meta"><div><span>Brand</span><strong><%= item.brand || "—" %></strong></div><div><span>Model</span><strong><%= item.model || "—" %></strong></div></div>
+        </article>
+        <aside class="content-panel metrics-panel">
+          <p class="eyebrow">CURRENT VALUE</p><div class="item-price">$<%= Number(item.price).toFixed(2) %></div><p class="metric-caption">Unit price</p>
+          <div class="metric-divider"></div>
+          <p class="eyebrow">AVAILABLE STOCK</p><div class="stock-total"><%= item.quantity %><span>units</span></div>
+          <span class="stock-status"><span class="status-dot"></span><%= item.quantity <= 10 ? "Low stock" : "In stock" %></span>
+        </aside>
+      </section>
+      <section class="detail-actions"><p>Need to remove this item from your catalog?</p><form action="/items/<%= item.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this item?');"><button type="submit" class="button button-danger-quiet">Delete item</button></form></section>
     </main>
-
-    <form
-      action="/items/<%= item.id %>/delete"
-      method="POST"
-      onsubmit="return confirm('Are you sure you want to delete this item?');"
-    >
-        <button type="submit">Delete Item</button>
-    </form>
-
     <%- include("../partials/footer.ejs") %>
-
-</body>
+  </body>
 </html>

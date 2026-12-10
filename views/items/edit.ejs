@@ -3,80 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Edit Item | TriAxis Tech</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <title>Edit <%= item.name %> | TriAxis</title>
+    <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
-    <%- include("../partials/navbar.ejs") %> 
-
-    <main>
-         <h1>Edit Inventory Item</h1>
-
-    <% if (typeof errors !== "undefined" && errors.length > 0) { %>
-      <ul>
-        <% errors.forEach(function(error) { %>
-          <li style="color: red;"><%= error.msg %></li>
-        <% }) %>
-      </ul>
-    <% } %>
-
-    <form action="/items/<%= item.id %>/edit" method="POST" novalidate>
-        <label for="name">Item Name:</label>
-        <input type="text" name="name" id="name" value="<%= item.name || '' %>" required />
-
-        <br><br>
-
-
-      <label for="brand">Brand:</label>
-      <input type="text" name="brand" id="brand"
-        value="<%= item.brand || '' %>" required />
-
-      <br /><br />
-
-      <label for="model">Model:</label>
-      <input type="text" name="model" id="model"
-        value="<%= item.model || '' %>" required />
-
-      <br /><br />
-
-      <label for="description">Description:</label>
-      <textarea name="description" id="description"><%= item.description || '' %></textarea>
-
-      <br /><br />
-
-      <label for="price">Price:</label>
-      <input type="number" name="price" id="price"
-        min="0" step="0.01"
-        value="<%= item.price ?? '' %>" required />
-
-      <br /><br />
-
-      <label for="quantity">Quantity:</label>
-      <input type="number" name="quantity" id="quantity"
-        min="0" step="1"
-        value="<%= item.quantity ?? '' %>" required />
-
-      <br /><br />
-
-       <label for="category_id">Category:</label>
-       <select name="category_id" id="category_id" required>
-        <% categories.forEach(function(category) { %>
-            <option value="<%= category.id %>" 
-                <%= String(item.category_id) ===  String(category.id) ? 'selected' : '' %> >
-                <%= category.name %>
-            </option>
-        <% }) %>
-       </select>
-
-       <br /> <br />
-
-       <button type="submit">Save Changes</button>
-       
-    </form>
-
-
+    <%- include("../partials/navbar.ejs") %>
+    <main class="container page-shell form-shell">
+      <a class="back-link" href="/items/<%= item.id %>">← Back to item</a>
+      <section class="page-heading"><p class="eyebrow">CATALOG MANAGEMENT · #<%= item.id %></p><h1>Edit inventory item</h1><p class="page-subtitle">Update details for <strong><%= item.name %></strong>.</p></section>
+      <section class="content-panel form-panel">
+        <div class="form-panel-heading"><div><h2>Item details</h2><p>Fields marked with <span class="required-mark">*</span> are required.</p></div></div>
+        <% if (typeof errors !== "undefined" && errors.length > 0) { %><div class="form-errors" role="alert"><strong>Please review the following:</strong><ul><% errors.forEach(function(error) { %><li><%= error.msg %></li><% }) %></ul></div><% } %>
+        <form action="/items/<%= item.id %>/edit" method="POST" novalidate class="styled-form">
+          <div class="form-grid">
+            <div class="field-group"><label for="name">Item name <span class="required-mark">*</span></label><input type="text" name="name" id="name" value="<%= item.name || '' %>" required /></div>
+            <div class="field-group"><label for="brand">Brand <span class="required-mark">*</span></label><input type="text" name="brand" id="brand" value="<%= item.brand || '' %>" required /></div>
+            <div class="field-group"><label for="model">Model <span class="required-mark">*</span></label><input type="text" name="model" id="model" value="<%= item.model || '' %>" required /></div>
+            <div class="field-group"><label for="category_id">Category <span class="required-mark">*</span></label><select name="category_id" id="category_id" required><% categories.forEach(function(category) { %><option value="<%= category.id %>" <%= String(item.category_id) === String(category.id) ? 'selected' : '' %>><%= category.name %></option><% }) %></select></div>
+            <div class="field-group"><label for="price">Unit price <span class="required-mark">*</span></label><div class="input-prefix"><span>$</span><input type="number" name="price" id="price" min="0" step="0.01" value="<%= item.price ?? '' %>" required /></div></div>
+            <div class="field-group"><label for="quantity">Quantity in stock <span class="required-mark">*</span></label><input type="number" name="quantity" id="quantity" min="0" step="1" value="<%= item.quantity ?? '' %>" required /></div>
+            <div class="field-group field-full"><label for="description">Description</label><textarea name="description" id="description" rows="4"><%= item.description || '' %></textarea></div>
+          </div>
+          <div class="form-actions"><a href="/items/<%= item.id %>" class="button button-quiet">Cancel</a><button type="submit" class="button">Save changes <span aria-hidden="true">→</span></button></div>
+        </form>
+      </section>
     </main>
-
     <%- include("../partials/footer.ejs") %>
   </body>
 </html>

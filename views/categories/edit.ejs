@@ -1,48 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Edit Category | TriAxis Tech</title>
-  <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-  <%- include("../partials/navbar.ejs") %>
-
-  <main>
-    <h1>Edit Category</h1>
-
-    <% if (typeof errors !== "undefined" && errors.length > 0) { %>
-      <ul>
-        <% errors.forEach(function(error) { %>
-          <li style="color: red;"><%= error.msg %></li>
-        <% }) %>
-      </ul>
-    <% } %>
-
-    <form action="/categories/<%= category.id %>/edit" method="POST" novalidate>
-      <label for="name">Category Name:</label>
-      <input
-        type="text"
-        name="name"
-        id="name"
-        value="<%= category.name || '' %>"
-        required
-      />
-
-      <br /><br />
-
-      <label for="description">Description:</label>
-      <textarea name="description" id="description"><%= category.description || '' %></textarea>
-
-      <br /><br />
-
-      <button type="submit">Save Changes</button>
-    </form>
-
-    <p><a href="/categories/<%= category.id %>">Cancel</a></p>
-  </main>
-
-  <%- include("../partials/footer.ejs") %>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit <%= category.name %> | TriAxis</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <%- include("../partials/navbar.ejs") %>
+    <main class="container page-shell form-shell">
+      <a class="back-link" href="/categories/<%= category.id %>">← Back to category</a>
+      <section class="page-heading"><p class="eyebrow">CATALOG STRUCTURE · #<%= category.id %></p><h1>Edit category</h1><p class="page-subtitle">Update the name or description for <strong><%= category.name %></strong>.</p></section>
+      <section class="content-panel form-panel">
+        <div class="form-panel-heading"><div><h2>Category details</h2><p>Keep the category name easy to recognize.</p></div></div>
+        <% if (typeof errors !== "undefined" && errors.length > 0) { %><div class="form-errors" role="alert"><strong>Please review the following:</strong><ul><% errors.forEach(function(error) { %><li><%= error.msg %></li><% }) %></ul></div><% } %>
+        <form action="/categories/<%= category.id %>/edit" method="POST" novalidate class="styled-form">
+          <div class="field-group"><label for="name">Category name <span class="required-mark">*</span></label><input type="text" name="name" id="name" value="<%= category.name || '' %>" required /></div>
+          <div class="field-group"><label for="description">Description</label><textarea name="description" id="description" rows="4"><%= category.description || '' %></textarea></div>
+          <div class="form-actions"><a href="/categories/<%= category.id %>" class="button button-quiet">Cancel</a><button type="submit" class="button">Save changes <span aria-hidden="true">→</span></button></div>
+        </form>
+      </section>
+    </main>
+    <%- include("../partials/footer.ejs") %>
+  </body>
 </html>

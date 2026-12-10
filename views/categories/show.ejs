@@ -2,48 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width= device-width, initial-scale=1.0" />
-    <title><%= category.name %></title>
-    <link rel="stylesheet" href="/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= category.name %> | TriAxis</title>
+    <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
     <%- include("../partials/navbar.ejs") %>
-
-    <main>
-        <h1><%= category.name %></h1>
-        <p><%= category.description %></p>
-        <h2>Products in this category</h2>
-
-        <% if (items.length ==- 0) { %>
-            <p>No Product available in this category.</p>
-        <% } else { %> 
-            <ul>
-                <% items.forEach(function(item) { %>
-                    <li>
-                        <strong><%= item.name %></strong>
-                        - <%= item.brand %>
-                        - <%= item.model %>
-                        - <%= item.price %>
-                        - Stock: <%= item.quantity %>
-                    </li>
-                <% }) %>
-            </ul>
+    <main class="container page-shell">
+      <a class="back-link" href="/categories">← Back to categories</a>
+      <section class="page-heading page-heading-row"><div><p class="eyebrow">PRODUCT CATEGORY · #<%= category.id %></p><h1><%= category.name %></h1><p class="page-subtitle"><%= category.description || "No description has been added yet." %></p></div><a href="/categories/<%= category.id %>/edit" class="button button-outline">Edit category</a></section>
+      <section class="content-panel inventory-panel">
+        <div class="section-header"><div><p class="eyebrow">CATEGORY CONTENTS</p><h2>Items in this category</h2></div><span class="record-count"><%= items.length %> <%= items.length === 1 ? "item" : "items" %></span></div>
+        <% if (items.length === 0) { %>
+          <div class="empty-state compact-empty"><div><strong>This category is empty</strong><p>Items assigned to this category will appear here.</p></div><a href="/items/new" class="button button-quiet">Add an item</a></div>
+        <% } else { %>
+          <div class="table-wrapper"><table class="data-table"><thead><tr><th>Item</th><th>Brand / model</th><th>Unit price</th><th>In stock</th></tr></thead><tbody>
+            <% items.forEach(function(item) { %><tr><td><a class="table-primary-link" href="/items/<%= item.id %>"><%= item.name %></a></td><td><strong class="cell-strong"><%= item.brand || "—" %></strong><span class="table-secondary"><%= item.model || "—" %></span></td><td class="price-cell">$<%= Number(item.price).toFixed(2) %></td><td><span class="quantity-value"><%= item.quantity %></span> <span class="table-secondary inline-secondary">units</span></td></tr><% }) %>
+          </tbody></table></div>
         <% } %>
-
-        <p>
-            <a href="/categories/<%= category.id %>/edit">Edit Category</a>
-        </p>
-
-        <form
-            action="/categories/<%= category.id %>/delete"
-            method="POST"
-            onsubmit="return confirm('Are you sure you want to delete this category?');"
-        >
-            <button type="submit">Delete Category</button>
-        </form>
-        <a href="/categories">Back to Categories</a>
+      </section>
+      <section class="danger-zone"><div><strong>Delete this category</strong><p>Categories containing items cannot be deleted.</p></div><form action="/categories/<%= category.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this category?');"><button type="submit" class="button button-danger-quiet">Delete category</button></form></section>
     </main>
-
     <%- include("../partials/footer.ejs") %>
   </body>
 </html>

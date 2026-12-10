@@ -1,6 +1,12 @@
 const pool = require("../db/pool");
 
-async function getAllItems(search = "", categoryId = "", sort = "name") {
+async function getAllItems(
+  search = "",
+  categoryId = "",
+  sort = "name",
+  page = 1,
+  limit = 10,
+) {
   const values = [];
   const conditions = [];
 
@@ -11,7 +17,7 @@ async function getAllItems(search = "", categoryId = "", sort = "name") {
       (
       items.name ILIKE $${values.length}
       OR items.brand ILIKE $${values.length}
-      OR items.model ILIKE $${values.length}  
+      OR items.model ILIKE $${values.length}
       )
     `);
   }
@@ -36,6 +42,14 @@ async function getAllItems(search = "", categoryId = "", sort = "name") {
     ? `WHERE ${conditions.join(" AND ")}`
     : "";
 
+  const offset = (page - 1) * limit;
+
+  values.push(limit);
+  const limitParam = `$${values.length}`;
+
+  values.push(offset);
+  const offsetParam = `$${values.length}`;
+
   const result = await pool.query(
     `
         SELECT 
@@ -51,11 +65,51 @@ async function getAllItems(search = "", categoryId = "", sort = "name") {
             ON items.category_id = categories.id
         ${whereClause}
         ORDER BY ${orderBy}
+        LIMIT ${limitParam}
+        OFFSET ${offsetParam}
     `,
     values,
   );
 
   return result.rows;
+}
+
+async function getItemsCount(search = "", categoryId = "") {
+  const values = [];
+  const conditions = [];
+
+  if (search) {
+    values.push(`%${search}%`);
+
+    conditions.push(`
+      (
+      items.name ILIKE $${values.length}
+      OR items.brand ILIKE $${values.length}
+      OR items.model ILIKE $${values.length}  
+      )
+    `);
+  }
+
+  if (categoryId) {
+    values.push(categoryId);
+
+    conditions.push(`items.category_id = $${values.length}`);
+  }
+
+  const whereClause = conditions.length
+    ? `WHERE ${conditions.join(" AND ")}`
+    : "";
+
+  const result = await pool.query(
+    `
+    SELECT COUNT(*) AS total
+    FROM items
+    ${whereClause}
+    `,
+    values,
+  );
+
+  return Number(result.rows[0].total);
 }
 
 async function getItemById(id) {
@@ -149,6 +203,7 @@ async function deleteItem(id) {
 
 module.exports = {
   getAllItems,
+  getItemsCount,
   getItemById,
   createItem,
   updateItem,

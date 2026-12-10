@@ -7,8 +7,21 @@ exports.getAllItems = async (req, res) => {
     const search = req.query.search || "";
     const categoryId = req.query.category || "";
     const sort = req.query.sort || "name";
+    let page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = 10;
 
-    const items = await itemModel.getAllItems(search, categoryId, sort);
+    const totalItems = await itemModel.getItemsCount(search, categoryId);
+    const totalPages = Math.max(Math.ceil(totalItems / limit), 1);
+    page = Math.min(page, totalPages);
+
+    const items = await itemModel.getAllItems(
+      search,
+      categoryId,
+      sort,
+      page,
+      limit,
+    );
+
     const categories = await categoryModel.getAllCategories();
 
     res.render("items/index", {
@@ -17,6 +30,9 @@ exports.getAllItems = async (req, res) => {
       categories,
       selectedCategory: categoryId,
       sort,
+      page,
+      totalPages,
+      totalItems,
     });
   } catch (error) {
     console.error("Error fetching items:", error);
@@ -57,7 +73,7 @@ exports.createItem = async (req, res) => {
     if (!errors.isEmpty()) {
       const categories = await categoryModel.getAllCategories();
 
-      return res.status(404).render("items/new", {
+      return res.status(400).render("items/new", {
         categories,
         errors: errors.array(),
         formData: req.body,

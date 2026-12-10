@@ -44,8 +44,7 @@ exports.createCategory = async (req, res) => {
     if (!errors.isEmpty()) {
       return res.status(400).render("categories/new", {
         errors: errors.array(),
-        formData: req,
-        body,
+        formData: req.body,
       });
     }
 
@@ -71,7 +70,7 @@ exports.getEditCategoryForm = async (req, res) => {
     const category = await categoryModel.getCategoryById(req.params.id);
 
     if (!category) {
-      res.status(404).send("Category not found");
+      return res.status(404).send("Category not found");
     }
 
     res.render("categories/edit", { category });
@@ -91,10 +90,10 @@ exports.updateCategory = async (req, res) => {
       const category = await categoryModel.getCategoryById(categoryId);
 
       if (!category) {
-        res.status(404).send("Category not found");
+        return res.status(404).send("Category not found");
       }
 
-      res.status(400).render("categories/edit", {
+      return res.status(400).render("categories/edit", {
         category: { ...category, ...req.body },
         errors: errors.array(),
       });
@@ -130,7 +129,7 @@ exports.deleteCategory = async (req, res) => {
     const deletedCategory = await categoryModel.deleteCategory(req.params.id);
 
     if (!deletedCategory) {
-      res.status(404).send("Category not found");
+      return res.status(404).send("Category not found");
     }
 
     res.redirect("/categories");

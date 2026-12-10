@@ -1,9 +1,19 @@
-<nav class="navbar">
-  <a href="/" class="brand">TriAxis Tech</a>
+<header class="site-header">
+  <nav class="navbar container" aria-label="Main navigation">
+    <a href="/" class="brand" aria-label="TriAxis home">
+      <span class="brand-mark" aria-hidden="true">T</span>
+      <span class="brand-copy">
+        <strong>triaxis</strong>
+        <small>INVENTORY CONTROL</small>
+      </span>
+    </a>
 
-  <ul class="nav-links">
-    <li><a href="/">Dashboard</a></li>
-    <li><a href="/categories">Categories</a></li>
-    <li><a href="/items">Items</a></li>
-  </ul>
-</nav>
+    <ul class="nav-links">
+      <li><a href="/" <%= currentPath === "/" ? 'aria-current="page"' : "" %>>Overview</a></li>
+      <li><a href="/items" <%= currentPath.startsWith("/items") ? 'aria-current="page"' : "" %>>Inventory</a></li>
+      <li><a href="/categories" <%= currentPath.startsWith("/categories") ? 'aria-current="page"' : "" %>>Categories</a></li>
+    </ul>
+
+    <a href="/items/new" class="button button-small nav-action">+ Add item</a>
+  </nav>
+</header>
