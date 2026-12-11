@@ -1,0 +1,269 @@
+const pool = require("./db/pool");
+
+async function seedDatabase() {
+  try {
+    await pool.query("BEGIN");
+
+    // Remove existing inventory and categories
+    await pool.query(`
+      TRUNCATE TABLE items, categories
+      RESTART IDENTITY;
+    `);
+
+    const categories = [
+      {
+        name: "Networking Devices",
+        description:
+          "Routers, switches, wireless access points, and other networking hardware.",
+      },
+      {
+        name: "Network Accessories",
+        description:
+          "Ethernet cables, patch panels, RJ45 connectors, and networking installation accessories.",
+      },
+      {
+        name: "Computers & Laptops",
+        description:
+          "Desktop computers, laptops, workstations, and computing systems.",
+      },
+      {
+        name: "Storage Devices",
+        description:
+          "Solid-state drives, hard disk drives, USB flash drives, and external storage devices.",
+      },
+      {
+        name: "Computer Accessories",
+        description:
+          "Keyboards, mice, monitors, webcams, and other computer peripherals.",
+      },
+      {
+        name: "CCTV & Security",
+        description:
+          "IP cameras, NVRs, DVRs, surveillance equipment, and security accessories.",
+      },
+      {
+        name: "Server & Rack Equipment",
+        description:
+          "Enterprise servers, rack cabinets, server rails, and data center equipment.",
+      },
+      {
+        name: "Power & UPS",
+        description:
+          "Uninterruptible power supplies, power distribution units, and power protection equipment.",
+      },
+    ];
+
+    for (const category of categories) {
+      await pool.query(
+        "INSERT INTO categories (name, description) VALUES ($1, $2)",
+        [category.name, category.description],
+      );
+    }
+
+    const categoryResult = await pool.query("SELECT id, name FROM categories");
+
+    const categoryIds = {};
+
+    for (const category of categoryResult.rows) {
+      categoryIds[category.name] = category.id;
+    }
+
+    console.log(categoryIds);
+
+    const items = [
+      // Networking Devices
+      {
+        name: "Wireless Router",
+        brand: "TP-Link",
+        model: "Archer AX55",
+        price: 89.99,
+        quantity: 15,
+        description: "Dual-band Wi-Fi 6 wireless router.",
+        category_id: categoryIds["Networking Devices"],
+      },
+      {
+        name: "Managed Network Switch",
+        brand: "Cisco",
+        model: "CBS250-24T-4G",
+        price: 299.99,
+        quantity: 8,
+        description: "24-port managed Gigabit Ethernet switch.",
+        category_id: categoryIds["Networking Devices"],
+      },
+
+      // Network Accessories
+      {
+        name: "Cat6 Ethernet Cable",
+        brand: "UGREEN",
+        model: "NW102",
+        price: 8.99,
+        quantity: 50,
+        description: "High-speed Cat6 Ethernet network cable.",
+        category_id: categoryIds["Network Accessories"],
+      },
+      {
+        name: "RJ45 Connector Pack",
+        brand: "D-Link",
+        model: "RJ45-100",
+        price: 12.5,
+        quantity: 30,
+        description: "Pack of 100 RJ45 Ethernet connectors.",
+        category_id: categoryIds["Network Accessories"],
+      },
+
+      // Computers & Laptops
+      {
+        name: "Business Laptop",
+        brand: "Dell",
+        model: "Latitude 5450",
+        price: 1199.99,
+        quantity: 6,
+        description: "Business-class laptop for professional workloads.",
+        category_id: categoryIds["Computers & Laptops"],
+      },
+      {
+        name: "Desktop Computer",
+        brand: "HP",
+        model: "ProDesk 400 G9",
+        price: 799.99,
+        quantity: 4,
+        description: "Compact business desktop computer.",
+        category_id: categoryIds["Computers & Laptops"],
+      },
+
+      // Storage Devices
+      {
+        name: "NVMe SSD",
+        brand: "Samsung",
+        model: "990 EVO 1TB",
+        price: 89.99,
+        quantity: 20,
+        description: "1TB NVMe solid-state drive.",
+        category_id: categoryIds["Storage Devices"],
+      },
+      {
+        name: "External Hard Drive",
+        brand: "Seagate",
+        model: "Expansion 2TB",
+        price: 74.99,
+        quantity: 12,
+        description: "Portable 2TB external USB hard drive.",
+        category_id: categoryIds["Storage Devices"],
+      },
+
+      // Computer Accessories
+      {
+        name: "Wireless Keyboard",
+        brand: "Logitech",
+        model: "K270",
+        price: 24.99,
+        quantity: 18,
+        description: "Wireless keyboard with numeric keypad.",
+        category_id: categoryIds["Computer Accessories"],
+      },
+      {
+        name: "Wireless Mouse",
+        brand: "Logitech",
+        model: "M185",
+        price: 14.99,
+        quantity: 25,
+        description: "Compact wireless optical mouse.",
+        category_id: categoryIds["Computer Accessories"],
+      },
+
+      // CCTV & Security
+      {
+        name: "IP Security Camera",
+        brand: "Hikvision",
+        model: "DS-2CD1023G2-I",
+        price: 69.99,
+        quantity: 10,
+        description: "2MP network bullet security camera.",
+        category_id: categoryIds["CCTV & Security"],
+      },
+      {
+        name: "Network Video Recorder",
+        brand: "Dahua",
+        model: "NVR4108HS-8P-4KS2",
+        price: 249.99,
+        quantity: 5,
+        description: "8-channel network video recorder.",
+        category_id: categoryIds["CCTV & Security"],
+      },
+
+      // Server & Rack Equipment
+      {
+        name: "Rack Server",
+        brand: "Dell",
+        model: "PowerEdge R350",
+        price: 1899.99,
+        quantity: 3,
+        description: "Enterprise rack server for business workloads.",
+        category_id: categoryIds["Server & Rack Equipment"],
+      },
+      {
+        name: "Network Rack Cabinet",
+        brand: "APC",
+        model: "NetShelter 12U",
+        price: 399.99,
+        quantity: 2,
+        description: "12U rack cabinet for network equipment.",
+        category_id: categoryIds["Server & Rack Equipment"],
+      },
+
+      // Power & UPS
+      {
+        name: "Line-Interactive UPS",
+        brand: "APC",
+        model: "BX1100C",
+        price: 149.99,
+        quantity: 9,
+        description: "1100VA uninterruptible power supply.",
+        category_id: categoryIds["Power & UPS"],
+      },
+      {
+        name: "Online UPS",
+        brand: "Eaton",
+        model: "9E1000I",
+        price: 499.99,
+        quantity: 4,
+        description: "1000VA online double-conversion UPS.",
+        category_id: categoryIds["Power & UPS"],
+      },
+    ];
+
+    console.log(`Prepared ${items.length} inventory items.`);
+
+    for (const item of items) {
+      await pool.query(
+        `INSERT INTO items
+      (name, brand, model, price, quantity, description, category_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [
+          item.name,
+          item.brand,
+          item.model,
+          item.price,
+          item.quantity,
+          item.description,
+          item.category_id,
+        ],
+      );
+    }
+
+    console.log("Inventory items inserted successfully!");
+
+    await pool.query("COMMIT");
+
+    console.log("Database seeded successfully!");
+    console.log(`Categories inserted: ${categories.length}`);
+    console.log(`Items inserted: ${items.length}`);
+  } catch (error) {
+    await pool.query("ROLLBACK");
+    console.error("Database seeding failed:", error);
+  } finally {
+    await pool.end();
+  }
+}
+
+seedDatabase();
