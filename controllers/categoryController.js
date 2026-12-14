@@ -25,6 +25,7 @@ exports.getCategory = async (req, res) => {
     res.render("categories/show", {
       category,
       items,
+      error: req.query.error || null,
     });
   } catch (error) {
     console.error("Error fetching categories: ", error);
@@ -134,12 +135,12 @@ exports.deleteCategory = async (req, res) => {
 
     res.redirect("/categories");
   } catch (error) {
-    if (error.code === "23503" || error.code === "23001") { 
-      return res
-        .status(400)
-        .send(
-          "Cannot delete this category beacuse it still contains inventory items.",
-        );
+    if (error.code === "23503" || error.code === "23001") {
+      return res.redirect(
+        `/categories/${req.params.id}?error=${encodeURIComponent(
+          "Cannot delete this category because it still contains inventory items.",
+        )}`,
+      );
     }
     console.error("Error deleting category:", error);
     res.status(500).send("Server Error");

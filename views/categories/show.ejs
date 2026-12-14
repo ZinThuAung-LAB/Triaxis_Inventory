@@ -11,6 +11,11 @@
     <main class="container page-shell">
       <a class="back-link" href="/categories">← Back to categories</a>
       <section class="page-heading page-heading-row"><div><p class="eyebrow">PRODUCT CATEGORY · #<%= category.id %></p><h1><%= category.name %></h1><p class="page-subtitle"><%= category.description || "No description has been added yet." %></p></div><a href="/categories/<%= category.id %>/edit" class="button button-outline">Edit category</a></section>
+
+      <% if (error) { %>
+        <p class="error-message"><%= error %></p>
+      <% } %>
+
       <section class="content-panel inventory-panel">
         <div class="section-header"><div><p class="eyebrow">CATEGORY CONTENTS</p><h2>Items in this category</h2></div><span class="record-count"><%= items.length %> <%= items.length === 1 ? "item" : "items" %></span></div>
         <% if (items.length === 0) { %>

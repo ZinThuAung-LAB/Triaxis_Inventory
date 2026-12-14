@@ -61,6 +61,20 @@ app.use("/auth", authRouter);
 app.use("/categories", categoryRouter);
 app.use("/items/", itemRouter);
 
+app.use((req, res) => {
+  res.status(404).render("errors/404");
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+
+  if (err.status === 403 || err.statusCode === 403) {
+    return res.status(403).render("errors/403");
+  }
+
+  res.status(500).render("errors/500");
+});
+
 app.listen(PORT, () => {
   console.log(`Triaxis Inventory running at http://localhost:${PORT}`);
 });
