@@ -1,6 +1,6 @@
 const { Router } = require("express");
 const authController = require("../controllers/authController");
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
