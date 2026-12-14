@@ -14,7 +14,11 @@ const { generateToken, csrfSynchronisedProtection } = csrfSync({
 });
 
 const app = express();
-const PORT = 3000;
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
+const PORT = process.env.PORT || 3000;
 
 app.set("view engine", "ejs");
 
@@ -35,7 +39,7 @@ app.use(
     cookie: {
       maxAge: 1000 * 60 * 60 * 24,
       httpOnly: true,
-      secure: false,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
     },
   }),
@@ -75,6 +79,6 @@ app.use((err, req, res, next) => {
   res.status(500).render("errors/500");
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Triaxis Inventory running at http://localhost:${PORT}`);
 });
