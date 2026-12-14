@@ -14,6 +14,23 @@
       <li><a href="/categories" <%= currentPath.startsWith("/categories") ? 'aria-current="page"' : "" %>>Categories</a></li>
     </ul>
 
-    <a href="/items/new" class="button button-small nav-action">+ Add item</a>
+    <% if(currentUser) { %>
+      <div class="nav-user-actions">
+        <span>Welcome, <%= currentUser.username %></span>
+
+        <form action="/auth/logout" method="POST">
+          <input  type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <button type="submit" class="button button-small">
+            Logout
+          </button>
+        </form>
+
+        <a href="/items/new" class="button button-small nav-action">+ Add item</a>
+      </div>
+    <% } else { %>
+      <a href="/auth/login" class="button button-small nav-action">Admin Login</a>
+    <% } %> 
+    
   </nav>
 </header>

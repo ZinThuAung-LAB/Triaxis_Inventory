@@ -15,6 +15,7 @@
         <div class="form-panel-heading"><div><h2>Item details</h2><p>Fields marked with <span class="required-mark">*</span> are required.</p></div></div>
         <% if (typeof errors !== "undefined" && errors.length > 0) { %><div class="form-errors" role="alert"><strong>Please review the following:</strong><ul><% errors.forEach(function(error) { %><li><%= error.msg %></li><% }) %></ul></div><% } %>
         <form action="/items/new" method="POST" novalidate class="styled-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="form-grid">
             <div class="field-group"><label for="name">Item name <span class="required-mark">*</span></label><input type="text" name="name" id="name" value="<%= typeof formData !== 'undefined' ? formData.name || '':'' %>" required placeholder="e.g. Wireless keyboard" /></div>
             <div class="field-group"><label for="brand">Brand <span class="required-mark">*</span></label><input type="text" name="brand" id="brand" value="<%= typeof formData !== 'undefined' ? formData.brand || '':'' %>" required placeholder="e.g. Keychron" /></div>

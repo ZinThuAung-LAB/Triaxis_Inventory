@@ -15,6 +15,7 @@
         <div class="form-panel-heading"><div><h2>Category details</h2><p>Keep the category name easy to recognize.</p></div></div>
         <% if (typeof errors !== "undefined" && errors.length > 0) { %><div class="form-errors" role="alert"><strong>Please review the following:</strong><ul><% errors.forEach(function(error) { %><li><%= error.msg %></li><% }) %></ul></div><% } %>
         <form action="/categories/<%= category.id %>/edit" method="POST" novalidate class="styled-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="field-group"><label for="name">Category name <span class="required-mark">*</span></label><input type="text" name="name" id="name" value="<%= category.name || '' %>" required /></div>
           <div class="field-group"><label for="description">Description</label><textarea name="description" id="description" rows="4"><%= category.description || '' %></textarea></div>
           <div class="form-actions"><a href="/categories/<%= category.id %>" class="button button-quiet">Cancel</a><button type="submit" class="button">Save changes <span aria-hidden="true">→</span></button></div>

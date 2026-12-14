@@ -5,6 +5,13 @@ const express = require("express");
 const categoryRouter = require("./routes/categoryRouter");
 const itemRouter = require("./routes/itemRouter");
 const dashboardController = require("./controllers/dashboardController");
+const authRouter = require("./routes/authRouter");
+const helmet = require("helmet");
+const { csrfSync } = require("csrf-sync");
+
+const { generateToken, csrfSynchronisedProtection } = csrfSync({
+  getTokenFromRequest: (req) => req.body._csrf,
+});
 
 const app = express();
 const PORT = 3000;
@@ -12,6 +19,8 @@ const PORT = 3000;
 app.set("view engine", "ejs");
 
 app.use(express.urlencoded({ extended: true }));
+
+app.use(helmet());
 
 app.use(
   session({
@@ -32,14 +41,23 @@ app.use(
   }),
 );
 
+app.use(csrfSynchronisedProtection);
+
+app.use((req, res, next) => {
+  res.locals.csrfToken = generateToken(req);
+  next();
+});
+
 app.use(express.static("public"));
 app.use((req, res, next) => {
   res.locals.currentPath = req.path;
+  res.locals.currentUser = req.session.admin || null;
   next();
 });
 
 app.get("/", dashboardController.getDashboard);
 
+app.use("/auth", authRouter);
 app.use("/categories", categoryRouter);
 app.use("/items/", itemRouter);
 

@@ -29,7 +29,9 @@
           <span class="stock-status"><span class="status-dot"></span><%= item.quantity <= 10 ? "Low stock" : "In stock" %></span>
         </aside>
       </section>
-      <section class="detail-actions"><p>Need to remove this item from your catalog?</p><form action="/items/<%= item.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this item?');"><button type="submit" class="button button-danger-quiet">Delete item</button></form></section>
+      <section class="detail-actions"><p>Need to remove this item from your catalog?</p><form action="/items/<%= item.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this item?');">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="button button-danger-quiet">Delete item</button></form></section>
     </main>
     <%- include("../partials/footer.ejs") %>
   </body>
