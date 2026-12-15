@@ -32,8 +32,8 @@ const createItemRules = [
     .notEmpty()
     .withMessage("Price is required.")
     .bail()
-    .isFloat({ min: 0 })
-    .withMessage("Price must be a non-negative number.")
+    .matches(/^\d{1,8}(\.\d{1,2})?$/)
+    .withMessage("Price must be between 0 and 99,999,999.99 with at most two decimal places.")
     .toFloat(),
 
   body("quantity")

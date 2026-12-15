@@ -1,6 +1,4 @@
 const pool = require("../db/pool");
-const { get } = require("../routes/categoryRouter");
-
 async function getDashboardStats() {
   const result = await pool.query(`
         SELECT

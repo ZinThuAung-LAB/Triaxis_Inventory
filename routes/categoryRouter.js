@@ -5,29 +5,28 @@ const { isAuthenticated } = require("../middleware/authMiddleware");
 
 const router = Router();
 
+router.use(isAuthenticated);
+
 router.get("/", categoryController.getAllCategories);
 
-router.get("/new", isAuthenticated, categoryController.getNewCategoryForm);
+router.get("/new", categoryController.getNewCategoryForm);
 router.post(
   "/new",
-  isAuthenticated,
   ...createCategoryRules,
   categoryController.createCategory,
 );
 
 router.get(
   "/:id/edit",
-  isAuthenticated,
   categoryController.getEditCategoryForm,
 );
 router.post(
   "/:id/edit",
-  isAuthenticated,
   ...createCategoryRules,
   categoryController.updateCategory,
 );
 
-router.post("/:id/delete", isAuthenticated, categoryController.deleteCategory);
+router.post("/:id/delete", categoryController.deleteCategory);
 
 router.get("/:id", categoryController.getCategory);
 

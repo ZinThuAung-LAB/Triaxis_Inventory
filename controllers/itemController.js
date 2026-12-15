@@ -1,13 +1,23 @@
 const itemModel = require("../models/item");
 const categoryModel = require("../models/category");
 const { validationResult, matchedData } = require("express-validator");
+const { resolveCategoryFilter } = require("../lib/categoryFilter");
 
 exports.getAllItems = async (req, res) => {
   try {
-    const search = req.query.search || "";
-    const categoryId = req.query.category || "";
-    const sort = req.query.sort || "name";
-    let page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const search =
+      typeof req.query.search === "string" ? req.query.search.slice(0, 200) : "";
+    const categories = await categoryModel.getAllCategories();
+    const { categoryId, error: filterError } = resolveCategoryFilter(
+      req.query.category,
+      categories,
+    );
+    const sort = typeof req.query.sort === "string" ? req.query.sort : "name";
+    const rawPage =
+      typeof req.query.page === "string" && /^\d+$/.test(req.query.page)
+        ? Number(req.query.page)
+        : 1;
+    let page = Number.isSafeInteger(rawPage) ? Math.max(rawPage, 1) : 1;
     const limit = 10;
 
     const totalItems = await itemModel.getItemsCount(search, categoryId);
@@ -22,8 +32,6 @@ exports.getAllItems = async (req, res) => {
       limit,
     );
 
-    const categories = await categoryModel.getAllCategories();
-
     res.render("items/index", {
       items,
       search,
@@ -33,6 +41,7 @@ exports.getAllItems = async (req, res) => {
       page,
       totalPages,
       totalItems,
+      filterError,
     });
   } catch (error) {
     console.error("Error fetching items:", error);

@@ -1,16 +1,18 @@
 const pool = require("./db/pool");
 
-async function seedDatabase() {
+async function seedDatabase({ db = pool, env = process.env, logger = console } = {}) {
+  let client;
   try {
-    if (process.env.NODE_ENV !== "production") {
+    if (env.NODE_ENV !== "production") {
       throw new Error("Seeding is allowed only in production mode");
     }
 
-    if (!process.env.DATABASE_URL) {
+    if (!env.DATABASE_URL) {
       throw new Error("DATABASE_URL is missing");
     }
 
-    await pool.query("BEGIN");
+    client = await db.connect();
+    await client.query("BEGIN");
 
     const categories = [
       {
@@ -56,13 +58,13 @@ async function seedDatabase() {
     ];
 
     for (const category of categories) {
-      await pool.query(
-        "INSERT INTO categories (name, description) VALUES ($1, $2)",
+      await client.query(
+        "INSERT INTO categories (name, description) VALUES ($1, $2) ON CONFLICT (name) DO NOTHING",
         [category.name, category.description],
       );
     }
 
-    const categoryResult = await pool.query("SELECT id, name FROM categories");
+    const categoryResult = await client.query("SELECT id, name FROM categories");
 
     const categoryIds = {};
 
@@ -70,7 +72,7 @@ async function seedDatabase() {
       categoryIds[category.name] = category.id;
     }
 
-    console.log(categoryIds);
+    logger.log(categoryIds);
 
     const items = [
       // Networking Devices
@@ -234,13 +236,16 @@ async function seedDatabase() {
       },
     ];
 
-    console.log(`Prepared ${items.length} inventory items.`);
+    logger.log(`Prepared ${items.length} inventory items.`);
 
     for (const item of items) {
-      await pool.query(
+      await client.query(
         `INSERT INTO items
       (name, brand, model, price, quantity, description, category_id)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+     SELECT $1, $2, $3, $4, $5, $6, $7
+     WHERE NOT EXISTS (
+       SELECT 1 FROM items WHERE name = $1 AND brand = $2 AND model = $3
+     )`,
         [
           item.name,
           item.brand,
@@ -253,20 +258,24 @@ async function seedDatabase() {
       );
     }
 
-    console.log("Inventory items inserted successfully!");
+    logger.log("Inventory items processed successfully!");
 
-    await pool.query("COMMIT");
+    await client.query("COMMIT");
 
-    console.log("Database seeded successfully!");
-    console.log(`Categories inserted: ${categories.length}`);
-    console.log(`Items inserted: ${items.length}`);
+    logger.log("Database seeded successfully!");
+    logger.log(`Categories processed: ${categories.length}`);
+    logger.log(`Items processed: ${items.length}`);
   } catch (error) {
-    await pool.query("ROLLBACK").catch(() => {});
-    console.error("Database seeding failed:", error);
-    process.exitCode = 1;
+    if (client) await client.query("ROLLBACK").catch(() => {});
+    logger.error("Database seeding failed:", error);
+    if (db === pool) process.exitCode = 1;
+    else throw error;
   } finally {
-    await pool.end();
+    if (client) client.release();
+    if (db === pool) await db.end();
   }
 }
 
-seedDatabase();
+if (require.main === module) seedDatabase();
+
+module.exports = seedDatabase;

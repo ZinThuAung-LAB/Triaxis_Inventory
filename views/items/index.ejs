@@ -28,6 +28,8 @@
           <button type="submit" class="button">Search</button>
         </form>
 
+        <% if (filterError) { %><p class="error-message" role="alert"><%= filterError %></p><% } %>
+
         <div class="inventory-summary"><p><strong><%= totalItems %></strong> matching <%= totalItems === 1 ? "item" : "items" %></p><p>Page <strong><%= page %></strong> of <strong><%= totalPages %></strong></p></div>
 
         <% if (items.length > 0) { %>

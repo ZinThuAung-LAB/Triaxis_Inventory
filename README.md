@@ -131,9 +131,13 @@ SESSION_SECRET=your_session_secret
 
 Replace the example values with your own local PostgreSQL credentials.
 
+`SESSION_SECRET` must be set before the application starts. In production, configure `DATABASE_URL` and `SESSION_SECRET` in the hosting provider's environment settings.
+
 ### 5. Set up database tables
 
-Create the required database tables (categories, items, and admins) using the SQL schema provided in the project.
+For a new database, run `schema.sql` to create the categories, items, and admins tables. For an existing database, run `migrations/001_review_fixes.sql` instead. The migration stops if duplicate category names exist; resolve those duplicates before rerunning it.
+
+Add an administrator account to the `admins` table. Store a bcrypt password hash in `password_hash`, never a plaintext password; the application does not provide public admin registration.
 
 The session table is automatically created by connect-pg-simple when the application starts.
 
@@ -153,6 +157,8 @@ Visit:
 
 http://localhost:3000
 
+Run the automated checks with `npm test`.
+
 ## Environment Variables
 
 | Variable         | Description                                             |
@@ -164,6 +170,7 @@ http://localhost:3000
 | `DB_NAME`        | Database name                                           |
 | `DATABASE_URL`   | Production PostgreSQL connection URL                    |
 | `SESSION_SECRET` | Secret used to sign session cookies                     |
+| `PGSSL_REJECT_UNAUTHORIZED` | Set to `false` only when the database provider uses an untrusted/self-signed certificate |
 | `NODE_ENV`       | Application environment (`development` or `production`) |
 
 ## Deployment
@@ -177,3 +184,5 @@ The production environment uses:
 - Render Web Service
 - Render PostgreSQL
 - Environment variables for database connection and session security
+
+Database TLS certificate verification is enabled by default. For external Render PostgreSQL connections, keep verification enabled. Render internal connections can use a private URL; if TLS verification fails because of an internal self-signed certificate, set `PGSSL_REJECT_UNAUTHORIZED=false` only for that connection. Render documents that internal URLs use a private network and internal TLS certificates are self-signed; external connections use Render-managed certificates. [Render connection guidance](https://render.com/docs/postgresql-creating-connecting).

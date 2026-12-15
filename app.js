@@ -8,6 +8,11 @@ const dashboardController = require("./controllers/dashboardController");
 const authRouter = require("./routes/authRouter");
 const helmet = require("helmet");
 const { csrfSync } = require("csrf-sync");
+const { isAuthenticated } = require("./middleware/authMiddleware");
+
+if (!process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET must be configured before starting the application.");
+}
 
 const { generateToken, csrfSynchronisedProtection } = csrfSync({
   getTokenFromRequest: (req) => req.body._csrf,
@@ -59,7 +64,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get("/", dashboardController.getDashboard);
+app.get("/", isAuthenticated, dashboardController.getDashboard);
 
 app.use("/auth", authRouter);
 app.use("/categories", categoryRouter);

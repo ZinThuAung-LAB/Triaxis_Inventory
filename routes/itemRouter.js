@@ -5,22 +5,14 @@ const { isAuthenticated } = require("../middleware/authMiddleware");
 
 const router = Router();
 
+router.use(isAuthenticated);
+
 router.get("/", itemController.getAllItems);
-router.get("/new", isAuthenticated, itemController.getNewItemForm);
-router.post(
-  "/new",
-  isAuthenticated,
-  ...createItemRules,
-  itemController.createItem,
-);
-router.get("/:id/edit", isAuthenticated, itemController.getEditItemForm);
-router.post(
-  "/:id/edit",
-  isAuthenticated,
-  ...createItemRules,
-  itemController.updateItem,
-);
-router.post("/:id/delete", isAuthenticated, itemController.deleteItem);
+router.get("/new", itemController.getNewItemForm);
+router.post("/new", ...createItemRules, itemController.createItem);
+router.get("/:id/edit", itemController.getEditItemForm);
+router.post("/:id/edit", ...createItemRules, itemController.updateItem);
+router.post("/:id/delete", itemController.deleteItem);
 router.get("/:id", itemController.getItem);
 
 module.exports = router;
