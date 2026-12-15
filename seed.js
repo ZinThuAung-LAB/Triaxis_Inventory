@@ -2,13 +2,15 @@ const pool = require("./db/pool");
 
 async function seedDatabase() {
   try {
-    await pool.query("BEGIN");
+    if (process.env.NODE_ENV !== "production") {
+      throw new Error("Seeding is allowed only in production mode");
+    }
 
-    // Remove existing inventory and categories
-    await pool.query(`
-      TRUNCATE TABLE items, categories
-      RESTART IDENTITY;
-    `);
+    if (!process.env.DATABASE_URL) {
+      throw new Error("DATABASE_URL is missing");
+    }
+
+    await pool.query("BEGIN");
 
     const categories = [
       {
@@ -259,8 +261,9 @@ async function seedDatabase() {
     console.log(`Categories inserted: ${categories.length}`);
     console.log(`Items inserted: ${items.length}`);
   } catch (error) {
-    await pool.query("ROLLBACK");
+    await pool.query("ROLLBACK").catch(() => {});
     console.error("Database seeding failed:", error);
+    process.exitCode = 1;
   } finally {
     await pool.end();
   }
