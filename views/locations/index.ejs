@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Locations | TriAxis Inventory</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <%- include("../partials/navbar.ejs") %>
+    <main class="container page-shell">
+      <section class="page-heading"><p class="eyebrow">INVENTORY SETUP</p><h1>Stock locations</h1><p class="page-subtitle">Track on-hand quantities separately by warehouse, store, or stockroom.</p></section>
+      <% if (["owner", "manager"].includes(currentUser.role)) { %>
+        <section class="content-panel movement-panel">
+          <div class="form-panel-heading"><div><h2>Add a location</h2><p>New locations begin with no stock; record receipts into them as stock arrives.</p></div></div>
+          <% if (errors.length) { %><div class="form-errors" role="alert"><ul><% errors.forEach(error => { %><li><%= error.msg %></li><% }) %></ul></div><% } %>
+          <form action="/locations" method="POST" class="styled-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="form-grid"><div class="field-group"><label for="name">Location name</label><input id="name" name="name" maxlength="100" value="<%= formData.name || '' %>" required placeholder="e.g. Downtown Store" /></div><div class="field-group"><label for="description">Description</label><input id="description" name="description" maxlength="300" value="<%= formData.description || '' %>" placeholder="Optional details" /></div></div>
+            <div class="form-actions"><button class="button" type="submit">Add location</button></div>
+          </form>
+        </section>
+      <% } %>
+      <section class="content-panel movement-history">
+        <div class="section-header"><div><p class="eyebrow">LOCATIONS</p><h2>Current stock by location</h2></div></div>
+        <div class="table-wrapper"><table class="data-table"><thead><tr><th>Location</th><th>Description</th><th>Products stocked</th><th>Count status</th><th></th></tr></thead><tbody>
+          <% locations.forEach(location => { %><tr><td><a class="table-primary-link" href="/locations/<%= location.id %>"><%= location.name %></a><% if (location.is_default) { %><span class="table-secondary">Primary stock location</span><% } %></td><td><%= location.description || '—' %></td><td><%= location.item_count %></td><td><% if (location.open_count_number) { %><a class="inventory-status inventory-status-low" href="/counts"><%= location.open_count_number %> in progress</a><% } else { %><span class="table-secondary">No count open</span><% } %></td><td><a class="row-action" href="/locations/<%= location.id %>">View stock &rarr;</a></td></tr><% }) %>
+        </tbody></table></div>
+      </section>
+    </main>
+    <%- include("../partials/footer.ejs") %>
+  </body>
+</html>

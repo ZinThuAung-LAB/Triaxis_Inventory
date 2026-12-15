@@ -9,30 +9,61 @@
   <body>
     <%- include("../partials/navbar.ejs") %>
     <main class="container page-shell detail-shell">
-      <a class="back-link" href="/items">← Back to inventory</a>
+      <a class="back-link" href="/items">&larr; Back to inventory</a>
       <section class="detail-heading">
-        <div><p class="eyebrow">INVENTORY ITEM · #<%= item.id %></p><h1><%= item.name %></h1><p class="page-subtitle"><%= item.brand || "Unbranded" %><% if (item.model) { %> <span class="muted-separator">/</span> <%= item.model %><% } %></p></div>
-        <a href="/items/<%= item.id %>/edit" class="button button-outline">Edit item</a>
+        <div><p class="eyebrow">SKU · <%= item.sku %></p><h1><%= item.name %></h1><p class="page-subtitle"><%= item.brand || "Unbranded" %><% if (item.model) { %> / <%= item.model %><% } %></p></div>
+        <% if (["owner", "manager"].includes(currentUser.role)) { %><a href="/items/<%= item.id %>/edit" class="button button-outline">Edit item</a><% } %>
       </section>
       <section class="detail-grid">
         <article class="content-panel item-overview">
           <div class="detail-card-top"><span class="category-chip"><%= item.category %></span></div>
-          <p class="eyebrow">ITEM OVERVIEW</p>
-          <h2><%= item.name %></h2>
+          <p class="eyebrow">ITEM OVERVIEW</p><h2><%= item.name %></h2>
           <p class="detail-description"><%= item.description || "No description has been added for this item yet." %></p>
-          <div class="overview-meta"><div><span>Brand</span><strong><%= item.brand || "—" %></strong></div><div><span>Model</span><strong><%= item.model || "—" %></strong></div></div>
+          <div class="overview-meta"><div><span>Brand</span><strong><%= item.brand || "—" %></strong></div><div><span>Model</span><strong><%= item.model || "—" %></strong></div><div><span>Reorder point</span><strong><%= Number(item.reorder_point).toLocaleString(undefined, { maximumFractionDigits: 3 }) %> <%= item.unit %></strong></div></div>
         </article>
         <aside class="content-panel metrics-panel">
-          <p class="eyebrow">CURRENT VALUE</p><div class="item-price">$<%= Number(item.price).toFixed(2) %></div><p class="metric-caption">Unit price</p>
+          <p class="eyebrow">UNIT PRICE</p><div class="item-price"><%= formatCurrency(item.price) %></div><p class="metric-caption">Per <%= item.unit %></p>
           <div class="metric-divider"></div>
-          <p class="eyebrow">AVAILABLE STOCK</p><div class="stock-total"><%= item.quantity %><span>units</span></div>
-          <span class="stock-status"><span class="status-dot"></span><%= item.quantity <= 10 ? "Low stock" : "In stock" %></span>
+          <p class="eyebrow">TOTAL ON HAND</p><div class="stock-total"><%= Number(item.quantity).toLocaleString(undefined, { maximumFractionDigits: 3 }) %><span><%= item.unit %></span></div>
+          <span class="stock-status"><span class="status-dot"></span><%= item.quantity <= item.reorder_point ? "At or below reorder point" : "In stock" %></span>
         </aside>
       </section>
-      <section class="detail-actions"><p>Need to remove this item from your catalog?</p><form action="/items/<%= item.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this item?');">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <button type="submit" class="button button-danger-quiet">Delete item</button></form></section>
+
+      <section class="content-panel stock-by-location">
+        <% if (typeof success !== "undefined" && success) { %><div class="movement-success" role="status"><span aria-hidden="true">&#10003;</span><strong><%= success %></strong></div><% } %>
+        <div class="section-header"><div><p class="eyebrow">STOCK BY LOCATION</p><h2>Where it is held</h2><p class="section-copy">A transfer changes these location balances while total on hand stays the same.</p></div><a class="text-link" href="/locations">All locations</a></div>
+        <div class="table-wrapper"><table class="data-table"><thead><tr><th>Location</th><th>Available</th><th></th></tr></thead><tbody>
+          <% locations.forEach(location => { %><tr><td><a class="table-primary-link" href="/locations/<%= location.id %>"><%= location.name %></a><% if (location.is_default) { %><span class="table-secondary">Primary</span><% } %></td><td class="quantity-value"><%= Number(location.quantity).toLocaleString(undefined, { maximumFractionDigits: 3 }) %> <%= item.unit %></td><td><a class="row-action" href="/locations/<%= location.id %>">View location</a></td></tr><% }) %>
+        </tbody></table></div>
+      </section>
+
+      <section class="content-panel movement-panel">
+        <div class="form-panel-heading"><div><p class="eyebrow">STOCK CONTROL</p><h2>Record a stock movement</h2><p>Receive, issue, count, or transfer stock. Each action records the reason and staff member.</p></div></div>
+        <% if (errors.length) { %><div class="form-errors" role="alert"><strong>Movement not recorded:</strong><ul><% errors.forEach(error => { %><li><%= error.msg %></li><% }) %></ul></div><% } %>
+        <form action="/items/<%= item.id %>/movements" method="POST" class="styled-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid">
+            <div class="field-group"><label for="type">Action</label><select id="type" name="type" required><option value="receipt" <%= movementForm?.type === 'receipt' ? 'selected' : '' %>>Receive stock</option><option value="issue" <%= movementForm?.type === 'issue' ? 'selected' : '' %>>Issue stock</option><option value="adjustment" <%= movementForm?.type === 'adjustment' ? 'selected' : '' %>>Count correction</option><option value="transfer" <%= movementForm?.type === 'transfer' ? 'selected' : '' %>>Transfer between locations</option></select></div>
+            <div class="field-group"><label for="location_id">Source / stock location</label><select id="location_id" name="location_id" required><% locations.forEach(location => { %><option value="<%= location.id %>" data-balance="<%= Number(location.quantity) %>" <%= String(movementForm?.location_id || '') === String(location.id) || (!movementForm?.location_id && location.is_default) ? 'selected' : '' %>><%= location.name %> (<%= Number(location.quantity).toLocaleString(undefined, { maximumFractionDigits: 3 }) %> <%= item.unit %>)</option><% }) %></select></div>
+            <div class="field-group" id="destination-field"><label for="to_location_id">Destination location</label><select id="to_location_id" name="to_location_id"><option value="">Choose destination</option><% locations.forEach(location => { %><option value="<%= location.id %>" <%= String(movementForm?.to_location_id || '') === String(location.id) ? 'selected' : '' %>><%= location.name %></option><% }) %></select><span class="field-hint">Choose a different location from the source.</span></div>
+            <div class="field-group"><label for="movement-quantity">Quantity</label><input id="movement-quantity" name="quantity" type="number" min="0" step="0.001" value="<%= movementForm?.quantity ?? '' %>" required><span class="field-hint">For count corrections, enter the new on-hand total.</span></div>
+            <div class="field-group"><label for="note">Reason / reference</label><input id="note" name="note" maxlength="500" value="<%= movementForm?.note || '' %>" required placeholder="e.g. PO-1042, damaged stock" /></div>
+          </div>
+          <p id="movement-guidance" class="movement-guidance" role="status">Choose a movement type to see how it changes available stock.</p>
+          <div class="form-actions"><button id="movement-submit" type="submit" class="button">Record movement</button></div>
+        </form>
+      </section>
+
+      <section class="content-panel movement-history">
+        <div class="section-header"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Recent stock movements</h2><p class="section-copy">Latest 50 changes for this item.</p></div></div>
+        <% if (movements.length) { %><div class="table-wrapper"><table class="data-table"><thead><tr><th>Date</th><th>Action</th><th>Location</th><th>Change</th><th>Reason</th><th>Recorded by</th></tr></thead><tbody>
+          <% movements.forEach(movement => { %><tr><td><%= new Date(movement.created_at).toLocaleString() %></td><td><%= movement.transfer_id ? 'Transfer ' + movement.transfer_id.slice(0, 8) : movement.count_number ? 'Cycle count' : movement.movement_type %></td><td><a href="/locations/<%= movement.location_id %>"><%= movement.location %></a></td><td><%= movement.quantity_delta > 0 ? '+' : '' %><%= Number(movement.quantity_delta).toLocaleString(undefined, { maximumFractionDigits: 3 }) %> <%= item.unit %></td><td><%= movement.note %></td><td><%= movement.actor || 'System' %></td></tr><% }) %>
+        </tbody></table></div><% } else { %><div class="empty-state compact-empty"><strong>No stock changes recorded yet</strong><p>Record the first receipt or count above.</p></div><% } %>
+      </section>
+
+      <% if (currentUser.role === 'owner') { %><section class="detail-actions"><p>Remove this product from active inventory? Its stock history will be retained.</p><form action="/items/<%= item.id %>/delete" method="POST" onsubmit="return confirm('Archive this item? Its stock history will be retained.');"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="button button-danger-quiet">Archive item</button></form></section><% } %>
     </main>
+    <script src="/js/item-movements.js" defer></script>
     <%- include("../partials/footer.ejs") %>
   </body>
 </html>

@@ -16,7 +16,19 @@ TriAxis Tech Inventory allows administrators to manage products, organize invent
 
 ### Inventory Management
 
-- Create, view, update, and delete inventory items.
+- Create, view, update, and archive inventory items while preserving their stock history.
+- Assign a SKU, unit of measure, and product-specific reorder point.
+- Track fractional quantities to three decimal places for weight, length, and liquid units.
+- Receive, issue, or correct stock with a reason, location, and staff attribution.
+- Transfer stock between locations in one transaction, with linked audit entries for both locations.
+- Run controlled cycle counts by location; record physical quantities, review variances, and post approved adjustments to the stock ledger.
+- Track balances across warehouse or store locations with an item movement history.
+- Create supplier purchase orders, record partial receipts by location, and link receipts to stock movements.
+- Reconcile item totals against location balances and filter movement reports by date.
+- Restore archived products without losing their movement history.
+- Configure business currency and the default reorder threshold.
+- Give staff separate accounts with owner, manager, and staff permissions.
+- Reset staff passwords with forced change at next sign in.
 - Search products by name.
 - Filter products by category.
 - Sort inventory records.
@@ -135,9 +147,9 @@ Replace the example values with your own local PostgreSQL credentials.
 
 ### 5. Set up database tables
 
-For a new database, run `schema.sql` to create the categories, items, and admins tables. For an existing database, run `migrations/001_review_fixes.sql` instead. The migration stops if duplicate category names exist; resolve those duplicates before rerunning it.
+For a new database, run `schema.sql` to create the full application schema, including the default Main Warehouse location. For an existing database, run `npm run db:migrate`. The migration runner applies numbered SQL migrations in order and records each applied filename in `schema_migrations`. Migration 002 carries existing stock into Main Warehouse, assigns SKUs to old records, and records opening balances. Migration 001 stops if duplicate category names exist; resolve those duplicates before rerunning it. Run migrations against staging first and review the data. In a production release, run the same command with `ALLOW_PRODUCTION_MIGRATIONS=YES` only after confirming the production database target and backup.
 
-Add an administrator account to the `admins` table. Store a bcrypt password hash in `password_hash`, never a plaintext password; the application does not provide public admin registration.
+Add the initial owner account to `admins` with a bcrypt password hash in `password_hash`, never a plaintext password. Once logged in, owners can create manager and staff accounts from the Staff page and reset passwords. Reset credentials are shown once and require a password change at sign in.
 
 The session table is automatically created by connect-pg-simple when the application starts.
 
@@ -158,6 +170,17 @@ Visit:
 http://localhost:3000
 
 Run the automated checks with `npm test`.
+
+## Operating workflow
+
+1. Set the business currency and default reorder point in **Settings**.
+2. Add suppliers, then create a draft purchase order with products and costs.
+3. Mark the order as ordered. When deliveries arrive, receive each line into the correct location; partial deliveries are supported.
+4. Use **Inventory** for non-purchase receipts, issues, adjustments, and transfers. Enter a reason for each manual movement.
+5. Run a **Stock count** for a location. That location pauses stock movements while the count is in progress; post the count to record variances or cancel it to resume operations without changing quantities.
+6. Review **Reports** for balance mismatches and movement history. Owners can restore archived products from **Archived**.
+
+Owners manage accounts and settings. Owners and managers maintain the catalog, suppliers, and purchase orders. All signed-in roles can view reports and receive stock or record movements.
 
 ## Environment Variables
 

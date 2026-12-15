@@ -4,75 +4,52 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#182333" />
-    <title>Overview | TriAxis Inventory</title>
+    <title>Inventory operations | TriAxis</title>
     <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
     <%- include("partials/navbar") %>
-
-    <main class="container page-shell">
-      <section class="hero-panel">
-        <div>
-          <p class="eyebrow">YOUR WORKSPACE</p>
-          <h1>Your inventory, <span>at a glance.</span></h1>
-          <p class="hero-copy">See what you have, what’s running low, and keep product details up to date.</p>
-        </div>
-        <div class="hero-actions">
-          <a href="/items" class="button">Explore inventory <span aria-hidden="true">→</span></a>
-          <a href="/categories/new" class="text-link">Create a category</a>
-        </div>
+    <main class="container page-shell operations-dashboard">
+      <section class="operations-heading">
+        <div><p class="eyebrow">INVENTORY CONTROL / OVERVIEW</p><h1>Operations overview</h1><p class="page-subtitle">Your current stock position, replenishment needs, and latest activity.</p></div>
+        <div class="operations-heading-side"><time datetime="<%= new Date().toISOString() %>"><%= new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) %></time><% if (["owner", "manager"].includes(currentUser.role)) { %><a href="/counts" class="button button-outline">Stock counts</a><a href="/items/new" class="button">+ Add product</a><% } %></div>
       </section>
 
-      <section class="dashboard-cards" aria-label="Inventory summary">
-        <article class="stat-card">
-          <p class="stat-label">Total items</p>
-          <h2><%= stats.total_items %></h2>
-          <a href="/items">Browse all items <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="stat-card">
-          <p class="stat-label">Categories</p>
-          <h2><%= stats.total_categories %></h2>
-          <a href="/categories">View categories <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="stat-card stat-card-highlight">
-          <p class="stat-label">Total stock units</p>
-          <h2><%= stats.total_stock %></h2>
-          <p class="stat-description">Units currently in your inventory</p>
-        </article>
+      <section class="operations-metrics" aria-label="Current inventory metrics">
+        <article class="operations-metric"><div class="metric-topline"><span class="metric-icon metric-icon-green" aria-hidden="true">SKU</span><span class="metric-context">CATALOG</span></div><p>Active products</p><strong><%= Number(stats.active_products).toLocaleString() %></strong><a href="/items">Browse inventory <span aria-hidden="true">&rarr;</span></a></article>
+        <article class="operations-metric"><div class="metric-topline"><span class="metric-icon metric-icon-blue" aria-hidden="true">QTY</span><span class="metric-context">AVAILABLE STOCK</span></div><p>Units on hand</p><strong><%= Number(stats.units_on_hand).toLocaleString(undefined, { maximumFractionDigits: 3 }) %></strong><a href="/locations">Across <%= stats.location_count %> locations <span aria-hidden="true">&rarr;</span></a></article>
+        <article class="operations-metric"><div class="metric-topline"><span class="metric-icon metric-icon-purple" aria-hidden="true">VAL</span><span class="metric-context">CATALOG PRICING</span></div><p>Estimated retail value</p><strong class="metric-currency"><%= formatCurrency(stats.estimated_retail_value) %></strong><span class="metric-note">Current item price &times; on hand</span></article>
+        <article class="operations-metric <%= Number(stats.low_stock_count) ? 'operations-metric-alert' : '' %>"><div class="metric-topline"><span class="metric-icon metric-icon-amber" aria-hidden="true">!</span><span class="metric-context">REPLENISHMENT</span></div><p>Needs attention</p><strong><%= stats.low_stock_count %></strong><a href="#stock-alerts"><%= stats.out_of_stock_count %> out of stock <span aria-hidden="true">&rarr;</span></a></article>
       </section>
 
-      <section class="content-panel low-stock-section">
-        <div class="section-header">
-          <div>
-            <p class="eyebrow">STOCK CHECK</p>
-            <h2>Running low</h2>
-            <p class="section-copy">These items have 10 units or fewer left.</p>
-          </div>
-          <span class="alert-count"><span class="status-dot"></span><%= lowStockItems.length %> <%= lowStockItems.length === 1 ? "item" : "items" %></span>
-        </div>
+      <div class="dashboard-work-grid">
+        <section class="content-panel operations-panel stock-alert-panel" id="stock-alerts">
+          <div class="section-header"><div><p class="eyebrow">REPLENISHMENT</p><h2>Stock requiring attention</h2><p class="section-copy">Products at or below their reorder threshold.</p></div><a class="panel-link" href="/items?stock=low">All low stock <span aria-hidden="true">&rarr;</span></a></div>
+          <% if (!lowStockItems.length) { %><div class="operations-empty"><span class="empty-check" aria-hidden="true">&#10003;</span><div><strong>No replenishment alerts</strong><p>All active products are above their reorder levels.</p></div></div>
+          <% } else { %><div class="table-wrapper"><table class="data-table operations-table"><thead><tr><th>Product</th><th>Available</th><th>Reorder at</th><th>Short by</th><th>Status</th><th></th></tr></thead><tbody>
+            <% lowStockItems.forEach((item) => { %><tr><td><a class="table-primary-link" href="/items/<%= item.id %>"><%= item.name %></a><span class="table-secondary"><%= item.sku %></span></td><td><span class="quantity-value"><%= Number(item.quantity).toLocaleString(undefined, { maximumFractionDigits: 3 }) %> <%= item.unit %></span></td><td><%= Number(item.reorder_point).toLocaleString(undefined, { maximumFractionDigits: 3 }) %> <%= item.unit %></td><td><%= Number(item.shortage).toLocaleString(undefined, { maximumFractionDigits: 3 }) %></td><td><span class="inventory-status inventory-status-<%= item.stock_status %>"><%= item.stock_status === "out" ? "Out of stock" : "Low stock" %></span></td><td><a class="row-action" href="/items/<%= item.id %>">Review</a></td></tr><% }) %>
+          </tbody></table></div><% } %>
+        </section>
 
-        <% if (lowStockItems.length === 0) { %>
-          <div class="empty-state compact-empty">
-            <div><strong>Stock levels look healthy</strong><p>There are no items at or below the low stock threshold.</p></div>
-          </div>
-        <% } else { %>
-          <div class="table-wrapper">
-            <table class="data-table">
-              <thead><tr><th>Item</th><th>Brand</th><th>Model</th><th>Quantity</th><th></th></tr></thead>
-              <tbody>
-                <% lowStockItems.forEach(function(item) { %>
-                  <tr>
-                    <td><a class="table-primary-link" href="/items/<%= item.id %>"><%= item.name %></a></td>
-                    <td><%= item.brand || "—" %></td>
-                    <td><%= item.model || "—" %></td>
-                    <td><span class="stock-pill"><%= item.quantity %> units</span></td>
-                    <td><a class="row-action" href="/items/<%= item.id %>">View item <span aria-hidden="true">→</span></a></td>
-                  </tr>
-                <% }) %>
-              </tbody>
-            </table>
-          </div>
-        <% } %>
+        <section class="content-panel operations-panel inbound-panel">
+          <div class="section-header"><div><p class="eyebrow">INBOUND</p><h2>Expected deliveries</h2></div><a class="panel-link" href="/purchase-orders">All orders <span aria-hidden="true">&rarr;</span></a></div>
+          <% if (!openPurchaseOrders.length) { %><div class="operations-empty"><span class="inbound-empty-icon" aria-hidden="true">PO</span><div><strong>No open deliveries</strong><p>Ordered purchase orders will appear here.</p></div></div><% } else { %>
+            <div class="inbound-order-list"><% openPurchaseOrders.forEach((order) => { %><a class="inbound-order" href="/purchase-orders/<%= order.id %>"><span class="inbound-order-mark" aria-hidden="true">PO</span><span class="inbound-order-main"><strong><%= order.order_number %></strong><small><%= order.supplier %></small></span><span class="inbound-order-amount"><strong><%= Number(order.units_due).toLocaleString(undefined, { maximumFractionDigits: 3 }) %></strong><small>units due</small></span><span class="inbound-order-status"><span class="status-badge status-<%= order.status %>"><%= order.status === "partially_received" ? "Partial" : "Ordered" %></span><small><%= formatCurrency(order.value_due) %> due</small></span></a><% }) %></div>
+          <% } %>
+          <div class="inbound-footer"><span><strong><%= stats.open_purchase_orders %></strong> open orders</span><% if (["owner", "manager"].includes(currentUser.role)) { %><a href="/purchase-orders/new">Create order +</a><% } %></div>
+        </section>
+      </div>
+
+      <section class="content-panel operations-panel location-panel">
+        <div class="section-header"><div><p class="eyebrow">STOCK DISTRIBUTION</p><h2>By location</h2><p class="section-copy">On-hand quantities across your warehouses and stores.</p></div><a class="panel-link" href="/locations">Manage locations <span aria-hidden="true">&rarr;</span></a></div>
+        <div class="location-summary-grid"><% locationSummary.forEach((location) => { %><a class="location-summary-card" href="/locations/<%= location.id %>"><span class="location-summary-icon" aria-hidden="true"><%= location.is_default ? "HQ" : "LOC" %></span><span class="location-summary-content"><strong><%= location.name %><% if (location.is_default) { %><span class="location-default-label">Primary</span><% } %></strong><small><%= location.stocked_products %> stocked products</small></span><span class="location-summary-stock"><strong><%= Number(location.units_on_hand).toLocaleString(undefined, { maximumFractionDigits: 3 }) %></strong><small>units</small></span><span class="location-summary-value"><%= formatCurrency(location.estimated_retail_value) %></span></a><% }) %></div>
+      </section>
+
+      <section class="content-panel operations-panel activity-panel">
+        <div class="section-header"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Recent stock movements</h2><p class="section-copy">The latest receipts, issues, adjustments, and transfers.</p></div><a class="panel-link" href="/reports">Full movement report <span aria-hidden="true">&rarr;</span></a></div>
+        <% if (recentMovements.length) { %><div class="table-wrapper"><table class="data-table operations-table activity-table"><thead><tr><th>Time</th><th>Product</th><th>Movement</th><th>Change</th><th>Location</th><th>Recorded by</th><th>Reference</th></tr></thead><tbody>
+          <% recentMovements.forEach((movement) => { %><tr><td class="activity-time"><%= new Date(movement.created_at).toLocaleString() %></td><td><% if (movement.is_active) { %><a class="table-primary-link" href="/items/<%= movement.item_id %>"><%= movement.item_name %></a><% } else { %><span class="table-primary-link"><%= movement.item_name %></span><span class="table-secondary">Archived</span><% } %><span class="table-secondary"><%= movement.sku %></span></td><td><span class="movement-type movement-<%= movement.movement_type %>"><%= movement.movement_type %></span></td><td class="quantity-value <%= Number(movement.quantity_delta) < 0 ? 'quantity-negative' : '' %>"><%= Number(movement.quantity_delta) > 0 ? "+" : "" %><%= Number(movement.quantity_delta).toLocaleString(undefined, { maximumFractionDigits: 3 }) %> <%= movement.unit %></td><td><%= movement.location %></td><td><%= movement.actor || "System" %></td><td><%= movement.order_number || movement.count_number || (movement.transfer_id ? `Transfer ${movement.transfer_id.slice(0, 8)}` : movement.note) %></td></tr><% }) %>
+        </tbody></table></div><% } else { %><div class="operations-empty"><div><strong>No movements have been recorded</strong><p>Stock activity will appear here as your team receives, issues, or moves products.</p></div></div><% } %>
       </section>
     </main>
     <%- include("partials/footer.ejs") %>

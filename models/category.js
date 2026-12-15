@@ -19,13 +19,15 @@ async function getCategoryItems(categoryId) {
     `
     SELECT 
       items.id,
+      items.sku,
       items.name,
       items.brand,
       items.model,
       items.price,
-      items.quantity
+      items.quantity,
+      items.unit
     FROM items
-    WHERE items.category_id = $1
+    WHERE items.category_id = $1 AND items.is_active = TRUE
     ORDER BY items.name ASC`,
     [categoryId],
   );

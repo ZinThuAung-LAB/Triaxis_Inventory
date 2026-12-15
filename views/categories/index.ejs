@@ -9,7 +9,7 @@
   <body>
     <%- include("../partials/navbar.ejs") %>
     <main class="container page-shell">
-      <section class="page-heading page-heading-row"><div><p class="eyebrow">CATALOG STRUCTURE</p><h1>Categories</h1><p class="page-subtitle">Keep your inventory organized and easy to navigate.</p></div><a href="/categories/new" class="button">+ Add category</a></section>
+      <section class="page-heading page-heading-row"><div><p class="eyebrow">CATALOG STRUCTURE</p><h1>Categories</h1><p class="page-subtitle">Keep your inventory organized and easy to navigate.</p></div><% if (["owner", "manager"].includes(currentUser.role)) { %><a href="/categories/new" class="button">+ Add category</a><% } %></section>
       <% if (categories.length > 0) { %>
         <section class="category-grid" aria-label="Product categories">
           <% categories.forEach(function(category) { %>
@@ -22,7 +22,7 @@
           <% }) %>
         </section>
       <% } else { %>
-        <section class="content-panel empty-state"><strong>No categories yet</strong><p>Create categories to make your inventory easier to browse.</p><a href="/categories/new" class="button">Create a category</a></section>
+        <section class="content-panel empty-state"><strong>No categories yet</strong><p>Create categories to make your inventory easier to browse.</p><% if (["owner", "manager"].includes(currentUser.role)) { %><a href="/categories/new" class="button">Create a category</a><% } %></section>
       <% } %>
     </main>
     <%- include("../partials/footer.ejs") %>

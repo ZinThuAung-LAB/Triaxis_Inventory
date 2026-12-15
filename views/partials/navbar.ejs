@@ -2,35 +2,46 @@
   <nav class="navbar container" aria-label="Main navigation">
     <a href="/" class="brand" aria-label="TriAxis home">
       <span class="brand-mark" aria-hidden="true">T</span>
-      <span class="brand-copy">
-        <strong>triaxis</strong>
-        <small>INVENTORY CONTROL</small>
-      </span>
+      <span class="brand-copy"><strong>triaxis</strong><small>INVENTORY CONTROL</small></span>
     </a>
 
     <ul class="nav-links">
       <li><a href="/" <%= currentPath === "/" ? 'aria-current="page"' : "" %>>Overview</a></li>
       <li><a href="/items" <%= currentPath.startsWith("/items") ? 'aria-current="page"' : "" %>>Inventory</a></li>
-      <li><a href="/categories" <%= currentPath.startsWith("/categories") ? 'aria-current="page"' : "" %>>Categories</a></li>
+      <li><a href="/categories" <%= currentPath.startsWith("/categories") ? 'aria-current="page"' : "" %>>Catalog</a></li>
+      <% if (currentUser) { %>
+        <li class="nav-menu-item">
+          <details class="nav-menu">
+            <summary <%= ["/locations", "/purchase-orders", "/suppliers", "/reports"].some(path => currentPath.startsWith(path)) ? 'aria-current="page"' : "" %>>Operations</summary>
+            <div class="nav-menu-popover">
+              <a href="/locations" <%= currentPath.startsWith("/locations") ? 'aria-current="page"' : "" %>>Locations</a>
+              <a href="/counts" <%= currentPath.startsWith("/counts") ? 'aria-current="page"' : "" %>>Stock counts</a>
+              <a href="/purchase-orders" <%= currentPath.startsWith("/purchase-orders") || currentPath.startsWith("/suppliers") ? 'aria-current="page"' : "" %>>Purchasing</a>
+              <a href="/reports" <%= currentPath.startsWith("/reports") ? 'aria-current="page"' : "" %>>Reports</a>
+            </div>
+          </details>
+        </li>
+      <% } %>
     </ul>
 
-    <% if(currentUser) { %>
+    <% if (currentUser) { %>
       <div class="nav-user-actions">
-        <span>Welcome, <%= currentUser.username %></span>
-
-        <form action="/auth/logout" method="POST">
-          <input  type="hidden" name="_csrf" value="<%= csrfToken %>">
-
-          <button type="submit" class="button button-small">
-            Logout
-          </button>
-        </form>
-
-        <a href="/items/new" class="button button-small nav-action">+ Add item</a>
+        <% if (currentUser.role === "owner") { %>
+          <details class="nav-menu nav-account-menu">
+            <summary>Manage</summary>
+            <div class="nav-menu-popover nav-menu-popover-right">
+              <a href="/users">Staff accounts</a><a href="/settings">Business settings</a>
+              <a href="/items/archived">Archived products</a><a href="/auth/password">Change password</a>
+            </div>
+          </details>
+        <% } else { %>
+          <a class="nav-account-link" href="/auth/password">Password</a>
+        <% } %>
+        <form action="/auth/logout" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="button button-small button-nav-quiet">Logout</button></form>
+        <% if (["owner", "manager"].includes(currentUser.role)) { %><a href="/items/new" class="button button-small nav-action">+ Add item</a><% } %>
       </div>
     <% } else { %>
       <a href="/auth/login" class="button button-small nav-action">Admin Login</a>
-    <% } %> 
-    
+    <% } %>
   </nav>
 </header>

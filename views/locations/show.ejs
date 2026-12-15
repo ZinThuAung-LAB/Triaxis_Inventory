@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><%= location.name %> stock | TriAxis Inventory</title><link rel="stylesheet" href="/css/style.css"></head>
+  <body>
+    <%- include('../partials/navbar') %>
+    <main class="container page-shell business-page">
+      <a class="back-link" href="/locations">&larr; All locations</a>
+      <section class="page-heading page-heading-row"><div><p class="eyebrow">WAREHOUSE STOCK</p><h1><%= location.name %></h1><p class="page-subtitle"><%= location.description || "On-hand products held at this location." %></p></div><div class="page-heading-actions"><% if (location.is_default) { %><span class="category-chip">Primary location</span><% } %><% if (["owner", "manager"].includes(currentUser.role)) { %><a class="button button-outline" href="/counts?location_id=<%= location.id %>">Start stock count</a><% } %></div></section>
+      <section class="content-panel business-panel location-inventory-panel">
+        <div class="section-header"><div><p class="eyebrow">AVAILABLE INVENTORY</p><h2>Products at this location</h2><p class="section-copy">Quantities are shown per product unit. Transfer stock from a product page.</p></div><span class="record-count"><%= location.products.length %> stocked products</span></div>
+        <% if (location.products.length) { %><div class="table-wrapper"><table class="data-table"><thead><tr><th>Product / SKU</th><th>Brand</th><th>Available here</th><th>Across all locations</th><th>Reorder at</th><th>Status</th></tr></thead><tbody><% location.products.forEach((product) => { %><tr><td><a class="table-primary-link" href="/items/<%= product.id %>"><%= product.name %></a><span class="table-secondary"><%= product.sku %></span></td><td><%= product.brand || "—" %></td><td class="quantity-value"><%= Number(product.quantity).toLocaleString(undefined, { maximumFractionDigits: 3 }) %> <%= product.unit %></td><td><%= Number(product.global_quantity).toLocaleString(undefined, { maximumFractionDigits: 3 }) %> <%= product.unit %></td><td><%= Number(product.reorder_point).toLocaleString(undefined, { maximumFractionDigits: 3 }) %> <%= product.unit %></td><td><span class="inventory-status <%= product.stock_status === 'out' ? 'inventory-status-out' : product.stock_status === 'in' ? 'inventory-status-in' : '' %>"><%= product.stock_status === "out" ? "Out of stock" : product.stock_status === "low" ? "Low stock" : "In stock" %></span></td></tr><% }) %></tbody></table></div>
+        <% } else { %><div class="operations-empty"><span class="inbound-empty-icon" aria-hidden="true">0</span><div><strong>No stock at this location</strong><p>Receive products here through a purchase order or transfer stock in from another location.</p></div></div><% } %>
+      </section>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

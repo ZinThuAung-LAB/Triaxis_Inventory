@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>New purchase order | TriAxis Inventory</title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/navbar') %>
+<main class="container page-shell business-page form-shell">
+  <a class="back-link" href="/purchase-orders">&larr; All purchase orders</a>
+  <section class="page-heading"><p class="eyebrow">PROCUREMENT</p><h1>New purchase order</h1><p class="page-subtitle">Create a draft order for a supplier. Inventory changes when deliveries are received.</p></section>
+  <section class="content-panel form-panel business-panel">
+    <% if (error) { %><div class="form-errors" role="alert"><%= error %></div><% } %>
+    <% if (!suppliers.length || !items.length) { %><div class="empty-state compact-empty"><div><strong><%= !suppliers.length ? "Add a supplier first" : "Add products first" %></strong><p>Purchase orders need at least one active supplier and one active product.</p></div><a class="button button-small button-outline" href="<%= !suppliers.length ? '/suppliers' : '/items/new' %>">Continue</a></div>
+    <% } else { %>
+    <form method="post" action="/purchase-orders" class="styled-form po-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field-group"><label for="supplier_id">Supplier</label><select id="supplier_id" name="supplier_id" required><% suppliers.forEach((supplier) => { %><option value="<%= supplier.id %>"><%= supplier.name %></option><% }) %></select></div>
+      <div class="section-header po-lines-heading"><div><p class="eyebrow">ORDER DETAILS</p><h2>Products and quantities</h2></div><span class="field-hint">Currency: <strong><%= appSettings.currency %></strong></span></div>
+      <div id="po-lines" class="po-lines"><div class="po-line"><label>Product<select name="item_id[]" required><% items.forEach((item) => { %><option value="<%= item.id %>"><%= item.sku %> — <%= item.name %></option><% }) %></select></label><label>Quantity<input name="quantity[]" type="number" min="0.001" max="999999999.999" step="0.001" placeholder="0.000" required></label><label>Unit cost<input name="unit_cost[]" type="number" min="0" max="99999999.99" step="0.01" placeholder="0.00" required></label><button type="button" class="button button-quiet button-small remove-line" aria-label="Remove product line" hidden>Remove</button></div></div>
+      <button type="button" class="button button-outline button-small" id="add-line">+ Add product line</button>
+      <div class="field-group po-notes"><label for="notes">Notes <span class="field-hint">Optional details for the supplier or receiving team.</span></label><textarea id="notes" name="notes" maxlength="1000" rows="3"></textarea></div>
+      <div class="form-actions"><a class="button button-quiet" href="/purchase-orders">Cancel</a><button class="button" type="submit">Save draft order</button></div>
+    </form>
+    <% } %>
+  </section>
+  <template id="line-template"><div class="po-line"><label>Product<select name="item_id[]" required><% items.forEach((item) => { %><option value="<%= item.id %>"><%= item.sku %> — <%= item.name %></option><% }) %></select></label><label>Quantity<input name="quantity[]" type="number" min="0.001" max="999999999.999" step="0.001" placeholder="0.000" required></label><label>Unit cost<input name="unit_cost[]" type="number" min="0" max="99999999.99" step="0.01" placeholder="0.00" required></label><button type="button" class="button button-quiet button-small remove-line">Remove</button></div></template>
+  <% if (suppliers.length && items.length) { %><script src="/js/purchase-orders.js" defer></script><% } %>
+</main>
+<%- include('../partials/footer') %></body></html>

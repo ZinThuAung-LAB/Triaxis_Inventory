@@ -1,0 +1,12 @@
+const { Router } = require("express");
+const { isAuthenticated, requireRoles } = require("../middleware/authMiddleware");
+const c = require("../controllers/purchaseOrderController");
+const router = Router(); router.use(isAuthenticated);
+router.get("/", c.index);
+router.get("/new", requireRoles("owner", "manager"), c.createForm);
+router.post("/", requireRoles("owner", "manager"), c.create);
+router.get("/:id", c.show);
+router.post("/:id/order", requireRoles("owner", "manager"), c.markOrdered);
+router.post("/:id/cancel", requireRoles("owner", "manager"), c.cancel);
+router.post("/:id/receive", c.receive);
+module.exports = router;

@@ -74,6 +74,12 @@ async function seedDatabase({ db = pool, env = process.env, logger = console } =
 
     logger.log(categoryIds);
 
+    const defaultLocationResult = await client.query(
+      "SELECT id FROM locations WHERE is_default = TRUE",
+    );
+    const defaultLocationId = defaultLocationResult.rows[0]?.id;
+    if (!defaultLocationId) throw new Error("A default inventory location is required.");
+
     const items = [
       // Networking Devices
       {
@@ -238,15 +244,17 @@ async function seedDatabase({ db = pool, env = process.env, logger = console } =
 
     logger.log(`Prepared ${items.length} inventory items.`);
 
-    for (const item of items) {
-      await client.query(
+    for (const [index, item] of items.entries()) {
+      const sku = `SEED-${String(index + 1).padStart(4, "0")}`;
+      const insertedItem = await client.query(
         `INSERT INTO items
-      (name, brand, model, price, quantity, description, category_id)
-     SELECT $1, $2, $3, $4, $5, $6, $7
+      (sku, name, brand, model, price, quantity, unit, description, category_id)
+     SELECT $1, $2, $3, $4, $5, $6, 'each', $7, $8
      WHERE NOT EXISTS (
-       SELECT 1 FROM items WHERE name = $1 AND brand = $2 AND model = $3
-     )`,
+       SELECT 1 FROM items WHERE sku = $1 OR (name = $2 AND brand = $3 AND model = $4)
+     ) RETURNING id`,
         [
+          sku,
           item.name,
           item.brand,
           item.model,
@@ -256,6 +264,23 @@ async function seedDatabase({ db = pool, env = process.env, logger = console } =
           item.category_id,
         ],
       );
+
+      if (insertedItem.rows[0]) {
+        const itemId = insertedItem.rows[0].id;
+        await client.query(
+          `INSERT INTO inventory_balances (item_id, location_id, quantity)
+           VALUES ($1, $2, $3)`,
+          [itemId, defaultLocationId, item.quantity],
+        );
+        if (item.quantity > 0) {
+          await client.query(
+            `INSERT INTO stock_movements
+             (item_id, location_id, movement_type, quantity_delta, note)
+             VALUES ($1, $2, 'receipt', $3, 'Seed opening stock')`,
+            [itemId, defaultLocationId, item.quantity],
+          );
+        }
+      }
     }
 
     logger.log("Inventory items processed successfully!");

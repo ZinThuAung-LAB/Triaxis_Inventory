@@ -9,26 +9,17 @@
   <body>
     <%- include("../partials/navbar.ejs") %>
     <main class="container page-shell">
-      <a class="back-link" href="/categories">← Back to categories</a>
-      <section class="page-heading page-heading-row"><div><p class="eyebrow">PRODUCT CATEGORY · #<%= category.id %></p><h1><%= category.name %></h1><p class="page-subtitle"><%= category.description || "No description has been added yet." %></p></div><a href="/categories/<%= category.id %>/edit" class="button button-outline">Edit category</a></section>
-
-      <% if (error) { %>
-        <p class="error-message"><%= error %></p>
-      <% } %>
-
+      <a class="back-link" href="/categories">&larr; Back to categories</a>
+      <section class="page-heading page-heading-row"><div><p class="eyebrow">PRODUCT CATEGORY #<%= category.id %></p><h1><%= category.name %></h1><p class="page-subtitle"><%= category.description || "No description has been added yet." %></p></div><% if (["owner", "manager"].includes(currentUser.role)) { %><a href="/categories/<%= category.id %>/edit" class="button button-outline">Edit category</a><% } %></section>
+      <% if (error) { %><p class="error-message"><%= error %></p><% } %>
       <section class="content-panel inventory-panel">
         <div class="section-header"><div><p class="eyebrow">CATEGORY CONTENTS</p><h2>Items in this category</h2></div><span class="record-count"><%= items.length %> <%= items.length === 1 ? "item" : "items" %></span></div>
-        <% if (items.length === 0) { %>
-          <div class="empty-state compact-empty"><div><strong>This category is empty</strong><p>Items assigned to this category will appear here.</p></div><a href="/items/new" class="button button-quiet">Add an item</a></div>
-        <% } else { %>
-          <div class="table-wrapper"><table class="data-table"><thead><tr><th>Item</th><th>Brand / model</th><th>Unit price</th><th>In stock</th></tr></thead><tbody>
-            <% items.forEach(function(item) { %><tr><td><a class="table-primary-link" href="/items/<%= item.id %>"><%= item.name %></a></td><td><strong class="cell-strong"><%= item.brand || "—" %></strong><span class="table-secondary"><%= item.model || "—" %></span></td><td class="price-cell">$<%= Number(item.price).toFixed(2) %></td><td><span class="quantity-value"><%= item.quantity %></span> <span class="table-secondary inline-secondary">units</span></td></tr><% }) %>
-          </tbody></table></div>
-        <% } %>
+        <% if (items.length === 0) { %><div class="empty-state compact-empty"><div><strong>This category is empty</strong><p>Items assigned to this category will appear here.</p></div><% if (["owner", "manager"].includes(currentUser.role)) { %><a href="/items/new" class="button button-quiet">Add an item</a><% } %></div>
+        <% } else { %><div class="table-wrapper"><table class="data-table"><thead><tr><th>SKU / Item</th><th>Brand / model</th><th>Unit price</th><th>On hand</th></tr></thead><tbody>
+          <% items.forEach(function(item) { %><tr><td><a class="table-primary-link" href="/items/<%= item.id %>"><%= item.sku %> · <%= item.name %></a></td><td><strong class="cell-strong"><%= item.brand || "—" %></strong><span class="table-secondary"><%= item.model || "—" %></span></td><td class="price-cell"><%= formatCurrency(item.price) %></td><td><span class="quantity-value"><%= Number(item.quantity).toLocaleString(undefined, { maximumFractionDigits: 3 }) %></span> <span class="table-secondary inline-secondary"><%= item.unit %></span></td></tr><% }) %>
+        </tbody></table></div><% } %>
       </section>
-      <section class="danger-zone"><div><strong>Delete this category</strong><p>Categories containing items cannot be deleted.</p></div><form action="/categories/<%= category.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this category?');">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <button type="submit" class="button button-danger-quiet">Delete category</button></form></section>
+      <% if (currentUser.role === 'owner') { %><section class="danger-zone"><div><strong>Delete this category</strong><p>Categories with product records cannot be deleted.</p></div><form action="/categories/<%= category.id %>/delete" method="POST" onsubmit="return confirm('Are you sure you want to delete this category?');"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="button button-danger-quiet">Delete category</button></form></section><% } %>
     </main>
     <%- include("../partials/footer.ejs") %>
   </body>

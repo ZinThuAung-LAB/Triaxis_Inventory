@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff access | TriAxis Inventory</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <%- include("../partials/navbar.ejs") %>
+    <main class="container page-shell">
+      <section class="page-heading"><p class="eyebrow">ACCESS CONTROL</p><h1>Staff accounts</h1><p class="page-subtitle">Give each person an account so their inventory changes are attributed.</p></section>
+      <section class="content-panel movement-panel">
+        <div class="form-panel-heading"><div><h2>Create a staff account</h2><p>Managers can maintain the catalog and locations. Staff can record stock movements.</p></div></div>
+        <% if (errors.length) { %><div class="form-errors" role="alert"><ul><% errors.forEach(error => { %><li><%= error.msg %></li><% }) %></ul></div><% } %>
+        <form action="/users" method="POST" class="styled-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid"><div class="field-group"><label for="username">Username</label><input id="username" name="username" maxlength="100" value="<%= formData.username || '' %>" required /></div><div class="field-group"><label for="password">Password</label><input id="password" name="password" type="password" minlength="12" maxlength="200" required /><span class="field-hint">At least 12 characters. Share the initial password securely.</span></div><div class="field-group"><label for="role">Role</label><select id="role" name="role"><option value="staff">Staff</option><option value="manager">Manager</option></select></div></div>
+          <div class="form-actions"><button class="button" type="submit">Create account</button></div>
+        </form>
+      </section>
+      <section class="content-panel movement-history"><div class="section-header"><div><p class="eyebrow">TEAM</p><h2>Current accounts</h2></div></div>
+        <% if (typeof temporaryPassword !== 'undefined' && temporaryPassword) { %><div class="form-errors" role="status"><p>Temporary password for <strong><%= resetUsername %></strong>: <code><%= temporaryPassword %></code></p><p>Copy it now. It will not be shown again; the user must change it at next sign in.</p></div><% } %>
+        <div class="table-wrapper"><table class="data-table"><thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Added</th><th></th></tr></thead><tbody>
+          <% users.forEach(user => { %><tr><td><%= user.username %></td><td><%= user.role %></td><td><%= user.is_active ? 'Active' : 'Disabled' %></td><td><%= new Date(user.created_at).toLocaleDateString() %></td><td><% if (user.is_active && String(user.id) !== String(currentUser.id)) { %><form action="/users/<%= user.id %>/reset-password" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-small" type="submit">Reset password</button></form><form action="/users/<%= user.id %>/disable" method="POST" onsubmit="return confirm('Disable this staff account?');"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="button button-danger-quiet" type="submit">Disable</button></form><% } %></td></tr><% }) %>
+        </tbody></table></div>
+      </section>
+    </main>
+    <%- include("../partials/footer.ejs") %>
+  </body>
+</html>

@@ -11,13 +11,14 @@ process.env.DB_NAME ||= "test";
 process.env.DATABASE_URL ||= "postgres://test:test@localhost/test";
 
 const { createItemRules } = require("../validators/itemValidator");
-const { isAuthenticated } = require("../middleware/authMiddleware");
+const { createAuthMiddleware } = require("../middleware/authMiddleware");
 const { resolveCategoryFilter } = require("../lib/categoryFilter");
 const createAuthController = require("../controllers/createAuthController");
+const itemModel = require("../models/item");
 const seedDatabase = require("../seed");
 
 test("price validation accepts the NUMERIC(10,2) limits and rejects excess precision or range", async () => {
-  const priceRule = createItemRules[4];
+  const priceRule = createItemRules[5];
   for (const price of ["0", "12", "12.3", "99999999.99"]) {
     const req = { body: { price }, query: {}, params: {} };
     await priceRule.run(req);
@@ -30,15 +31,20 @@ test("price validation accepts the NUMERIC(10,2) limits and rejects excess preci
   }
 });
 
-test("authentication middleware redirects guests and passes authenticated sessions", () => {
+test("authentication middleware redirects guests and refreshes active account roles", async () => {
+  const auth = createAuthMiddleware({
+    async query() { return { rows: [{ id: 1, username: "admin", role: "owner", is_active: true }] }; },
+  });
   let nextCalled = false;
   const response = { redirect(path) { this.path = path; } };
-  isAuthenticated({ session: {} }, response, () => { nextCalled = true; });
+  await auth.isAuthenticated({ session: {} }, response, () => { nextCalled = true; });
   assert.equal(response.path, "/auth/login");
   assert.equal(nextCalled, false);
 
-  isAuthenticated({ session: { admin: { id: 1 } } }, response, () => { nextCalled = true; });
+  const req = { session: { admin: { id: 1 } } };
+  await auth.isAuthenticated(req, response, () => { nextCalled = true; });
   assert.equal(nextCalled, true);
+  assert.equal(req.session.admin.role, "owner");
 });
 
 test("category filter rejects malformed and unknown category IDs with a clear error", () => {
@@ -115,6 +121,7 @@ test("seed can run repeatedly without inserting duplicate seed rows", async () =
       if (sql.startsWith("SELECT id, name FROM categories")) {
         return { rows: [...categories].map(([name, id]) => ({ id, name })) };
       }
+      if (sql.startsWith("SELECT id FROM locations")) return { rows: [{ id: 1 }] };
       if (sql.includes("WHERE NOT EXISTS")) items.add(values.slice(0, 3).join("|"));
       return { rows: [] };
     },
@@ -131,4 +138,48 @@ test("seed can run repeatedly without inserting duplicate seed rows", async () =
   assert.equal(categories.size, 8);
   assert.equal(items.size, 16);
   assert.equal(releaseCount, 2);
+});
+
+test("stock transfer deducts from source and adds the same amount to destination", async () => {
+  const balances = new Map([[1, 10], [2, 2]]);
+  const movements = [];
+  const client = {
+    async query(sql, values = []) {
+      if (sql === "BEGIN" || sql === "COMMIT") return { rowCount: 0, rows: [] };
+      if (sql.includes("SELECT id FROM items WHERE id = $1 AND is_active = TRUE FOR UPDATE")) return { rows: [{ id: 3 }] };
+      if (sql.includes("SELECT id, name FROM locations")) return { rows: [{ id: 1, name: "Main Warehouse" }, { id: 2, name: "Branch" }] };
+      if (sql.includes("SELECT c.count_number,l.name FROM inventory_counts")) return { rows: [] };
+      if (sql.includes("INSERT INTO inventory_balances")) return { rowCount: 0, rows: [] };
+      if (sql.includes("SELECT location_id, quantity FROM inventory_balances")) {
+        return { rows: [...balances].map(([location_id, quantity]) => ({ location_id, quantity })) };
+      }
+      if (sql.includes("quantity = quantity - $3")) { balances.set(values[1], balances.get(values[1]) - values[2]); return { rowCount: 1, rows: [] }; }
+      if (sql.includes("quantity = quantity + $3")) { balances.set(values[1], balances.get(values[1]) + values[2]); return { rowCount: 1, rows: [] }; }
+      if (sql.includes("INSERT INTO stock_movements")) {
+        movements.push({ locationId: values[1], delta: values[3], transferId: values[5] });
+        movements.push({ locationId: values[6], delta: values[7], transferId: values[5] });
+        return { rowCount: 2, rows: [] };
+      }
+      throw new Error(`Unexpected transfer query: ${sql}`);
+    },
+    release() {},
+  };
+  const database = { async connect() { return client; } };
+
+  const transfer = await itemModel.createStockTransfer({
+    itemId: 3,
+    fromLocationId: 1,
+    toLocationId: 2,
+    adminId: 8,
+    quantity: 4,
+    note: "Branch replenishment",
+  }, database);
+
+  assert.equal(balances.get(1), 6);
+  assert.equal(balances.get(2), 6);
+  assert.equal(movements.length, 2);
+  assert.deepEqual(movements.map(({ locationId, delta }) => [locationId, delta]), [[1, -4], [2, 4]]);
+  assert.equal(movements[0].transferId, movements[1].transferId);
+  assert.equal(transfer.fromLocationName, "Main Warehouse");
+  assert.equal(transfer.toLocationName, "Branch");
 });

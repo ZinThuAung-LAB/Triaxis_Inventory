@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
-    "test": "node tests/project.test.js"
+    "test": "node tests/project.test.js",
+    "db:migrate": "node migrations/run.js"
   },
   "keywords": [],
   "type": "commonjs",

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Suppliers | TriAxis Inventory</title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/navbar') %>
+<main class="container page-shell business-page">
+  <a class="back-link" href="/purchase-orders">&larr; Purchase orders</a>
+  <section class="page-heading"><p class="eyebrow">PROCUREMENT</p><h1>Suppliers</h1><p class="page-subtitle">Keep supplier contacts together with their purchasing history.</p></section>
+  <% if (["owner", "manager"].includes(currentUser.role)) { %><section class="content-panel business-panel supplier-form-panel"><div class="section-header"><div><p class="eyebrow">SUPPLIER DIRECTORY</p><h2>Add a supplier</h2></div></div>
+    <% if (error) { %><div class="form-errors" role="alert"><%= error %></div><% } %>
+    <form class="styled-form supplier-form" method="post" action="/suppliers"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="field-group"><label for="name">Supplier name</label><input id="name" name="name" maxlength="160" required value="<%= values.name || '' %>" placeholder="Company name"></div><div class="field-group"><label for="contact_name">Contact person</label><input id="contact_name" name="contact_name" value="<%= values.contact_name || '' %>" placeholder="Optional"></div><div class="field-group"><label for="email">Email</label><input id="email" type="email" name="email" value="<%= values.email || '' %>" placeholder="name@company.com"></div><div class="field-group"><label for="phone">Phone</label><input id="phone" name="phone" value="<%= values.phone || '' %>" placeholder="Optional"></div><div class="field-group supplier-notes"><label for="notes">Notes</label><input id="notes" name="notes" value="<%= values.notes || '' %>" placeholder="Delivery details or account notes"></div><button class="button" type="submit">Add supplier</button></form>
+  </section><% } else if (error) { %><div class="form-errors" role="alert"><%= error %></div><% } %>
+  <section class="content-panel business-panel supplier-list-panel"><div class="section-header"><div><p class="eyebrow">ACTIVE PARTNERS</p><h2>Supplier directory</h2></div><span class="record-count"><%= suppliers.length %> suppliers</span></div>
+    <% if (!suppliers.length) { %><div class="empty-state compact-empty"><div><strong>No suppliers yet</strong><p>Add your first supplier to create a purchase order.</p></div></div><% } else { %><div class="table-wrapper"><table class="data-table"><thead><tr><th>Supplier</th><th>Contact</th><th>Email</th><th>Phone</th><th>Orders</th></tr></thead><tbody><% suppliers.forEach((supplier) => { %><tr><td><span class="table-primary-link"><%= supplier.name %></span></td><td><%= supplier.contact_name || "—" %></td><td><%= supplier.email || "—" %></td><td><%= supplier.phone || "—" %></td><td><span class="record-count"><%= supplier.order_count %></span></td></tr><% }) %></tbody></table></div><% } %>
+  </section>
+</main>
+<%- include('../partials/footer') %></body></html>

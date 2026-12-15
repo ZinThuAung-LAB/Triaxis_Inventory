@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Purchase orders | TriAxis Inventory</title><link rel="stylesheet" href="/css/style.css"></head><body>
+<%- include('../partials/navbar') %>
+<main class="container page-shell business-page">
+  <section class="page-heading page-heading-row"><div><p class="eyebrow">PROCUREMENT</p><h1>Purchase orders</h1><p class="page-subtitle">Track supplier orders and stock deliveries.</p></div><div class="page-heading-actions"><a class="button button-outline" href="/suppliers">Suppliers</a><% if (["owner", "manager"].includes(currentUser.role)) { %><a class="button" href="/purchase-orders/new">Create purchase order</a><% } %></div></section>
+  <section class="content-panel business-panel">
+    <div class="section-header"><div><p class="eyebrow">ORDER REGISTER</p><h2>Recent purchase orders</h2></div><span class="record-count"><%= orders.length %> records</span></div>
+    <% if (!orders.length) { %><div class="empty-state compact-empty"><div><strong>No purchase orders yet</strong><p>Create an order to start tracking supplier deliveries.</p></div><% if (["owner", "manager"].includes(currentUser.role)) { %><a class="button button-small" href="/purchase-orders/new">Create an order</a><% } %></div>
+    <% } else { %><div class="table-wrapper"><table class="data-table"><thead><tr><th>Order</th><th>Supplier</th><th>Status</th><th>Lines</th><th>Total</th><th>Created</th></tr></thead><tbody>
+      <% orders.forEach((order) => { %><tr><td><a class="table-primary-link" href="/purchase-orders/<%= order.id %>"><%= order.order_number %></a></td><td><span class="cell-strong"><%= order.supplier %></span></td><td><span class="status-badge status-<%= order.status %>"><%= order.status.replaceAll("_", " ") %></span></td><td><%= order.line_count %></td><td class="price-cell"><%= new Intl.NumberFormat(undefined, { style: "currency", currency: order.currency }).format(Number(order.order_total)) %></td><td><%= new Date(order.created_at).toLocaleDateString() %></td></tr><% }) %>
+    </tbody></table></div><% } %>
+  </section>
+</main>
+<%- include('../partials/footer') %></body></html>

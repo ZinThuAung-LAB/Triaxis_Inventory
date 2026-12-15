@@ -1,6 +1,7 @@
 const { Router } = require("express");
 const authController = require("../controllers/authController");
 const { rateLimit } = require("express-rate-limit");
+const { isAuthenticated } = require("../middleware/authMiddleware");
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -20,6 +21,8 @@ const authRouter = Router();
 
 authRouter.get("/login", authController.getLogin);
 authRouter.post("/login", loginLimiter, authController.postLogin);
+authRouter.get("/password", isAuthenticated, authController.getPasswordChange);
+authRouter.post("/password", isAuthenticated, authController.postPasswordChange);
 
 authRouter.post("/logout", authController.logout);
 

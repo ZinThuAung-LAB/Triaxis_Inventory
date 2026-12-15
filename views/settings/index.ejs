@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Business settings | TriAxis Inventory</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <%- include("../partials/navbar.ejs") %>
+    <main class="container page-shell form-shell">
+      <section class="page-heading"><p class="eyebrow">BUSINESS CONFIGURATION</p><h1>Inventory settings</h1><p class="page-subtitle">Set the currency and the starting reorder point used for new products.</p></section>
+      <section class="content-panel form-panel">
+        <% if (errors.length) { %><div class="form-errors" role="alert"><ul><% errors.forEach(error => { %><li><%= error.msg %></li><% }) %></ul></div><% } %>
+        <form action="/settings" method="POST" class="styled-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-grid">
+            <div class="field-group"><label for="currency">Business currency</label><select id="currency" name="currency" required><% [['USD','US dollar'],['EUR','Euro'],['GBP','Pound sterling'],['MMK','Myanmar kyat'],['SGD','Singapore dollar'],['THB','Thai baht'],['MYR','Malaysian ringgit'],['JPY','Japanese yen'],['AUD','Australian dollar'],['CAD','Canadian dollar']].forEach(([code,label]) => { %><option value="<%= code %>" <%= appSettings.currency === code ? 'selected' : '' %>><%= code %> — <%= label %></option><% }) %></select><span class="field-hint">Applies to displayed prices and new purchase orders.</span></div>
+            <div class="field-group"><label for="default_reorder_point">Default reorder point</label><input id="default_reorder_point" name="default_reorder_point" type="number" min="0" max="999999999.999" step="0.001" value="<%= appSettings.defaultReorderPoint %>" required><span class="field-hint">Used as the initial threshold for new products. Each product can have its own value.</span></div>
+          </div>
+          <div class="form-actions"><button class="button" type="submit">Save settings</button></div>
+        </form>
+      </section>
+    </main>
+    <%- include("../partials/footer.ejs") %>
+  </body>
+</html>
